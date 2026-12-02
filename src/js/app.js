@@ -36,10 +36,10 @@ const articleMarkup = (article, index) => {
   return `
   <article class="news-card ${index === 0 ? 'news-card--lead' : ''}">
     <a href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">
-      ${isBbcArticle ? '' : `<div class="news-card__media">
-        ${article.image ? `<img src="${escapeHtml(article.image)}" alt="" loading="lazy" />` : '<div class="news-card__fallback">FOOTBALL</div>'}
+      <div class="news-card__media">
+        ${article.image ? `<img src="${escapeHtml(article.image)}" alt="" loading="lazy" />` : '<div class="news-card__fallback" aria-hidden="true">FOOTBALL</div>'}
         <span class="news-card__category">${escapeHtml(article.category || 'NEWS')}</span>
-      </div>`}
+      </div>
       <div class="news-card__body">
         <p class="news-card__meta"><span>${escapeHtml(article.source)}</span><time datetime="${escapeHtml(article.publishedAt)}">${formatDate(article.publishedAt)}</time></p>
         <h3${isBbcArticle ? ' lang="en"' : ''}>${escapeHtml(article.title)}</h3>
