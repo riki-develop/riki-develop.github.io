@@ -1,7 +1,8 @@
 import '../styles/main.scss';
+import { selectedArticles } from './selectedArticles.js';
 
 const state = {
-  articles: [],
+  articles: [...selectedArticles],
   videos: [],
   visibleArticles: 6,
 };
@@ -82,7 +83,8 @@ const renderVideos = () => {
 };
 
 const showError = () => {
-  document.querySelector('#news-grid').innerHTML = '<div class="error-card"><strong>最新情報を読み込めませんでした。</strong><span>少し時間をおいて再読み込みしてください。</span></div>';
+  renderArticles();
+  document.querySelector('#news-grid').insertAdjacentHTML('afterbegin', '<div class="error-card"><strong>自動更新の記事を読み込めませんでした。</strong><span>選んだ記事は引き続き読めます。</span></div>');
   document.querySelector('#video-grid').innerHTML = '<div class="error-card error-card--dark"><strong>動画を読み込めませんでした。</strong></div>';
   document.querySelector('#last-updated').textContent = '取得エラー';
 };
@@ -106,7 +108,8 @@ const loadContent = async () => {
       ? await fetchContent(freshContent).catch(() => fetchContent(localContent))
       : await fetchContent(localContent);
 
-    state.articles = data.articles;
+    state.articles = [...data.articles, ...selectedArticles]
+      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
     state.videos = data.videos;
 
     document.querySelector('#last-updated').textContent = `${formatDate(data.generatedAt)} JST`;

@@ -109,16 +109,6 @@ h1 em { color: $lime; font-style: italic; }
 .outline-button, .shuffle-button { background: transparent; border: 1px solid currentColor; cursor: pointer; font-weight: 700; padding: 13px 22px; }
 .outline-button:hover { background: $ink; color: $white; }
 
-.section--columns { padding-top: 0; }
-.columns-title { font-size: clamp(1.75rem, 4vw, 2.75rem); margin-bottom: 20px; }
-.column-list { border-top: 1px solid $line; list-style: none; margin: 0; padding: 0; }
-.column-list li { border-bottom: 1px solid $line; }
-.column-list a { display: grid; gap: 5px; padding: 16px 4px; }
-.column-list__meta { color: $muted; font-size: .875rem; }
-.column-list__title { font-weight: 700; line-height: 1.6; }
-.column-list a:hover .column-list__title,
-.column-list a:focus-visible .column-list__title { text-decoration: underline; }
-
 .section--videos { background: $ink; color: $white; max-width: none; padding-left: max(clamp(20px, 4vw, 48px), calc((100vw - #{$max}) / 2 + 48px)); padding-right: max(clamp(20px, 4vw, 48px), calc((100vw - #{$max}) / 2 + 48px)); }
 .section-heading--light { border-color: rgba($white, .2); }
 .shuffle-button { color: $lime; }
