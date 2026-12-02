@@ -22,6 +22,12 @@ GitHub Actions が毎時17分に、ゲキサカと BBC Sport の記事、Jリー
 
 「Xピックアップ」には、登録した公開投稿から3件を選んで表示します。候補は `src/js/selectedXPosts.js` で手動更新します。
 
+## YouTube の試合ハイライト
+
+Jリーグとプレミアリーグの公式チャンネルを YouTube Data API v3 で検索し、埋め込み可能なハイライトを各1本表示します。毎時37分に検索し、1回の更新で検索枠を2回分使います。検索結果は公開用のファイルだけに保存し、Git の履歴には入れません。結果がないときや48時間以上古いときは、YouTube の検索リンクを表示します。
+
+有効にするには、Google Cloud で YouTube Data API v3 を有効にし、APIキーを GitHub のリポジトリシークレット `YOUTUBE_API_KEY` に登録します。GitHub の **Settings → Pages → Source** で **GitHub Actions** を選び、**Actions → Publish site with YouTube highlights** を実行してください。
+
 ## 主なフォルダ
 
 - `src/` — ページの見た目や動きを編集する場所

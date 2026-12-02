@@ -146,6 +146,14 @@ h1 em { color: $lime; font-style: italic; }
 .video-card h3 { font-size: .98rem; line-height: 1.6; margin-bottom: 12px; }
 .video-card time { color: #89918e; font-size: .7rem; }
 
+.highlights { border-top: 1px solid rgba($white, .2); margin-top: 48px; padding-top: 28px; }
+.highlights__grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.highlights__grid h4 { margin: 0 0 12px; }
+.highlights__player iframe { aspect-ratio: 16 / 9; border: 0; display: block; min-height: 200px; width: 100%; }
+.highlights a { text-decoration: underline; }
+.highlights__grid a { color: $lime; display: inline-block; margin-top: 8px; }
+.highlights__policies { color: #adb8b3; font-size: .875rem; margin: 20px 0 0; }
+
 #social-title { font-size: clamp(1.75rem, 6vw, 4.75rem); line-height: 1.2; }
 .x-posts {
   display: grid;

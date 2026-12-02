@@ -151,6 +151,38 @@ const renderVideos = () => {
     </article>`).join('');
 };
 
+const loadHighlights = async () => {
+  try {
+    const response = await fetch('./data/youtube-highlights.json', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return;
+    const { refreshedAt, videos } = await response.json();
+    const age = Date.now() - Date.parse(refreshedAt);
+    if (!Number.isFinite(age) || age > 48 * 60 * 60 * 1000) return;
+
+    for (const card of document.querySelectorAll('[data-highlight]')) {
+      const videoId = videos?.[card.dataset.highlight];
+      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId ?? '')) continue;
+      const player = card.querySelector('.highlights__player');
+      const iframe = document.createElement('iframe');
+      iframe.title = `${card.querySelector('h4').textContent}のハイライト（YouTube）`;
+      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
+      iframe.loading = 'lazy';
+      iframe.allow = 'encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      player.append(iframe);
+      player.hidden = false;
+      const link = card.querySelector('a');
+      link.href = `https://www.youtube.com/watch?v=${videoId}`;
+      link.textContent = `${card.querySelector('h4').textContent}の動画をYouTubeで開く`;
+    }
+  } catch {
+    // The YouTube search links remain usable without the API results.
+  }
+};
+
 const showError = () => {
   document.querySelector('#news-error').hidden = false;
   document.querySelector('#video-grid').innerHTML = '<div class="error-card error-card--dark"><strong>動画を読み込めませんでした。</strong></div>';
@@ -204,3 +236,4 @@ document.querySelector('#shuffle-videos').addEventListener('click', renderVideos
 
 loadContent();
 renderXPosts();
+loadHighlights();

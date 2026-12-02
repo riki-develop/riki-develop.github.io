@@ -9,3 +9,5 @@ dist/
 *.swp
 *.swo
 dist
+/public/data/youtube-highlights.json
+/data/youtube-highlights.json
