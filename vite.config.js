@@ -2,9 +2,9 @@ import { resolve } from 'path'
 import { defineConfig } from 'vite'
 import sass from 'sass'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   root: 'src',
-  publicDir: '../public',
+  publicDir: command === 'serve' ? '../public' : false,
   build: {
     outDir: '..',
     emptyOutDir: false,
@@ -16,4 +16,4 @@ export default defineConfig({
     port: 5173,
     open: true
   }
-})
+}))

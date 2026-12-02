@@ -1,18 +1,128 @@
-// Main App Entry Point
 import '../styles/main.scss';
-import { stickyHeader } from '../components/stickyHeader';
-import { topButton } from '../components/topButton';
-import { carousel } from '../components/carousel';
-import { newsAccordion } from '../components/newsAccordion';
-import { modal } from '../components/modal';
-import { shopAccordion } from '../components/shopAccordion';
 
-// Initialize all components when DOM is ready
-document.addEventListener('DOMContentLoaded', () => {
-  stickyHeader();
-  topButton();
-  carousel();
-  newsAccordion();
-  modal();
-  shopAccordion();
+const state = {
+  articles: [],
+  videos: [],
+  visibleArticles: 6,
+};
+
+const dateFormatter = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo',
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
 });
+
+const escapeHtml = (value = '') => value
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;')
+  .replaceAll("'", '&#039;');
+
+const formatDate = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : dateFormatter.format(date);
+};
+
+const articleMarkup = (article, index) => `
+  <article class="news-card ${index === 0 ? 'news-card--lead' : ''}">
+    <a href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">
+      <div class="news-card__media">
+        ${article.image ? `<img src="${escapeHtml(article.image)}" alt="" loading="lazy" />` : '<div class="news-card__fallback">FOOTBALL</div>'}
+        <span class="news-card__category">${escapeHtml(article.category || 'NEWS')}</span>
+      </div>
+      <div class="news-card__body">
+        <p class="news-card__meta"><span>${escapeHtml(article.source)}</span><time datetime="${escapeHtml(article.publishedAt)}">${formatDate(article.publishedAt)}</time></p>
+        <h3>${escapeHtml(article.title)}</h3>
+        ${index === 0 && article.summary ? `<p class="news-card__summary">${escapeHtml(article.summary)}</p>` : ''}
+        <span class="text-link">記事を読む</span>
+      </div>
+    </a>
+  </article>`;
+
+const renderArticles = () => {
+  const grid = document.querySelector('#news-grid');
+  const showMore = document.querySelector('#show-more');
+  const visible = state.articles.slice(0, state.visibleArticles);
+
+  grid.innerHTML = visible.map(articleMarkup).join('');
+  showMore.hidden = state.visibleArticles >= state.articles.length;
+};
+
+const shuffle = (items) => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
+const renderVideos = () => {
+  const grid = document.querySelector('#video-grid');
+  const selected = shuffle(state.videos).slice(0, 3);
+
+  grid.innerHTML = selected.map((video, index) => `
+    <article class="video-card">
+      <a href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="video-card__media">
+          <img src="${escapeHtml(video.thumbnail)}" alt="" loading="lazy" />
+          <span class="play-button" aria-hidden="true"></span>
+          <span class="video-card__number">0${index + 1}</span>
+        </div>
+        <div class="video-card__body">
+          <p>${escapeHtml(video.channel)}</p>
+          <h3>${escapeHtml(video.title)}</h3>
+          <time datetime="${escapeHtml(video.publishedAt)}">${formatDate(video.publishedAt)}</time>
+        </div>
+      </a>
+    </article>`).join('');
+};
+
+const showError = () => {
+  document.querySelector('#news-grid').innerHTML = '<div class="error-card"><strong>最新情報を読み込めませんでした。</strong><span>少し時間をおいて再読み込みしてください。</span></div>';
+  document.querySelector('#video-grid').innerHTML = '<div class="error-card error-card--dark"><strong>動画を読み込めませんでした。</strong></div>';
+  document.querySelector('#last-updated').textContent = '取得エラー';
+};
+
+const fetchContent = async (url) => {
+  const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error(`Content request failed: ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data.articles) || !data.articles.length ||
+      !Array.isArray(data.videos) || data.videos.length < 3) {
+    throw new Error('Content is incomplete');
+  }
+  return data;
+};
+
+const loadContent = async () => {
+  try {
+    const localContent = './data/content.json';
+    const freshContent = 'https://raw.githubusercontent.com/riki-develop/riki-develop.github.io/master/public/data/content.json';
+    const data = location.hostname === 'riki-develop.github.io'
+      ? await fetchContent(freshContent).catch(() => fetchContent(localContent))
+      : await fetchContent(localContent);
+
+    state.articles = data.articles;
+    state.videos = data.videos;
+
+    document.querySelector('#last-updated').textContent = `${formatDate(data.generatedAt)} JST`;
+    renderArticles();
+    renderVideos();
+  } catch (error) {
+    console.error(error);
+    showError();
+  }
+};
+
+document.querySelector('#show-more').addEventListener('click', () => {
+  state.visibleArticles += 6;
+  renderArticles();
+});
+
+document.querySelector('#shuffle-videos').addEventListener('click', renderVideos);
+
+loadContent();

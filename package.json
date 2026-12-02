@@ -6,7 +6,10 @@
   "main": "src/js/app.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "update:content": "node scripts/update-content.mjs",
+    "clean:pages": "node scripts/clean-pages.mjs",
+    "copy:pages": "node scripts/copy-pages-assets.mjs",
+    "build": "npm run clean:pages && vite build && npm run copy:pages",
     "preview": "vite preview"
   },
   "dependencies": {},
