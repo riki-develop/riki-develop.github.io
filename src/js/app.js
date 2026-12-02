@@ -1,10 +1,14 @@
 import '../styles/main.scss';
 import { selectedArticles } from './selectedArticles.js';
 
+const articlePageSize = 6;
+const newsSource = document.querySelector('#news-source');
+const newsOrder = document.querySelector('#news-order');
+
 const state = {
   articles: [...selectedArticles],
   videos: [],
-  visibleArticles: 6,
+  visibleArticles: articlePageSize,
 };
 
 const dateFormatter = new Intl.DateTimeFormat('ja-JP', {
@@ -46,10 +50,25 @@ const articleMarkup = (article, index) => `
 const renderArticles = () => {
   const grid = document.querySelector('#news-grid');
   const showMore = document.querySelector('#show-more');
-  const visible = state.articles.slice(0, state.visibleArticles);
+  const source = newsSource.value;
+  const direction = newsOrder.value === 'oldest' ? 1 : -1;
+  const articles = state.articles
+    .filter((article) => !source || article.source === source)
+    .sort((a, b) => direction * (Date.parse(a.publishedAt) - Date.parse(b.publishedAt)));
 
-  grid.innerHTML = visible.map(articleMarkup).join('');
-  showMore.hidden = state.visibleArticles >= state.articles.length;
+  grid.innerHTML = articles.slice(0, state.visibleArticles).map(articleMarkup).join('');
+  showMore.hidden = state.visibleArticles >= articles.length;
+};
+
+const initializeNewsControls = () => {
+  const sources = [...new Set(state.articles.map((article) => article.source))];
+  sources.sort((a, b) => a.localeCompare(b, 'ja'));
+  for (const source of sources) {
+    newsSource.add(new Option(source, source));
+  }
+  newsSource.disabled = false;
+  newsOrder.disabled = false;
+  renderArticles();
 };
 
 const shuffle = (items) => {
@@ -83,8 +102,7 @@ const renderVideos = () => {
 };
 
 const showError = () => {
-  renderArticles();
-  document.querySelector('#news-grid').insertAdjacentHTML('afterbegin', '<div class="error-card"><strong>自動更新の記事を読み込めませんでした。</strong><span>選んだ記事は引き続き読めます。</span></div>');
+  document.querySelector('#news-error').hidden = false;
   document.querySelector('#video-grid').innerHTML = '<div class="error-card error-card--dark"><strong>動画を読み込めませんでした。</strong></div>';
   document.querySelector('#last-updated').textContent = '取得エラー';
 };
@@ -108,21 +126,27 @@ const loadContent = async () => {
       ? await fetchContent(freshContent).catch(() => fetchContent(localContent))
       : await fetchContent(localContent);
 
-    state.articles = [...data.articles, ...selectedArticles]
-      .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+    state.articles = [...data.articles, ...selectedArticles];
     state.videos = data.videos;
 
     document.querySelector('#last-updated').textContent = `${formatDate(data.generatedAt)} JST`;
-    renderArticles();
     renderVideos();
   } catch (error) {
     console.error(error);
     showError();
   }
+  initializeNewsControls();
 };
 
+for (const control of [newsSource, newsOrder]) {
+  control.addEventListener('change', () => {
+    state.visibleArticles = articlePageSize;
+    renderArticles();
+  });
+}
+
 document.querySelector('#show-more').addEventListener('click', () => {
-  state.visibleArticles += 6;
+  state.visibleArticles += articlePageSize;
   renderArticles();
 });
 

@@ -51,6 +51,20 @@
           </div>
           <p>ゲキサカの新着ニュースと Number Web の注目コラム</p>
         </div>
+        <div class="news-controls">
+          <label for="news-source">媒体
+            <select id="news-source" aria-controls="news-grid" disabled>
+              <option value="">すべての媒体</option>
+            </select>
+          </label>
+          <label for="news-order">公開日
+            <select id="news-order" aria-controls="news-grid" disabled>
+              <option value="newest">新しい順</option>
+              <option value="oldest">古い順</option>
+            </select>
+          </label>
+        </div>
+        <p id="news-error" class="error-card" role="status" hidden>自動更新の記事を読み込めませんでした。選んだ記事は引き続き読めます。</p>
         <div id="news-grid" class="news-grid" aria-live="polite">
           <div class="loading-card">ピッチから最新情報を取得しています…</div>
         </div>
