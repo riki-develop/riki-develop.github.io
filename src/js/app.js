@@ -1,5 +1,6 @@
 import '../styles/main.scss';
 import { selectedArticles } from './selectedArticles.js';
+import { selectedXPosts } from './selectedXPosts.js';
 
 const articlePageSize = 6;
 const newsSource = document.querySelector('#news-source');
@@ -91,6 +92,44 @@ const shuffle = (items) => {
   return result;
 };
 
+const renderXPosts = () => {
+  const grid = document.querySelector('#x-posts');
+  const posts = shuffle(selectedXPosts).slice(0, 3);
+  grid.innerHTML = posts.map(({ account, id }) => `
+    <li class="x-post">
+      <div class="x-post__embed"></div>
+      <a class="x-post__link" href="https://x.com/${escapeHtml(account)}/status/${escapeHtml(id)}"
+        target="_blank" rel="noopener noreferrer">@${escapeHtml(account)} の投稿をXで見る</a>
+    </li>`).join('');
+
+  const loadWidgets = () => {
+    const script = document.createElement('script');
+    script.src = 'https://platform.twitter.com/widgets.js';
+    script.async = true;
+    script.addEventListener('load', () => {
+      const widgets = window.twttr?.widgets;
+      if (!widgets) return;
+      grid.querySelectorAll('.x-post__embed').forEach((container, index) => {
+        widgets.createTweet(posts[index].id, container, { lang: 'ja', dnt: true, conversation: 'none' })
+          .catch(() => { /* The post link remains available. */ });
+      });
+    }, { once: true });
+    document.head.append(script);
+  };
+
+  if (!('IntersectionObserver' in window)) {
+    loadWidgets();
+    return;
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    loadWidgets();
+  }, { rootMargin: '300px' });
+  observer.observe(grid);
+};
+
 const renderVideos = () => {
   const grid = document.querySelector('#video-grid');
   const selected = shuffle(state.videos).slice(0, 3);
@@ -164,3 +203,4 @@ document.querySelector('#show-more').addEventListener('click', () => {
 document.querySelector('#shuffle-videos').addEventListener('click', renderVideos);
 
 loadContent();
+renderXPosts();

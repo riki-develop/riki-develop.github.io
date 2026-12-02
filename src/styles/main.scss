@@ -146,6 +146,18 @@ h1 em { color: $lime; font-style: italic; }
 .video-card h3 { font-size: .98rem; line-height: 1.6; margin-bottom: 12px; }
 .video-card time { color: #89918e; font-size: .7rem; }
 
+#social-title { font-size: clamp(1.75rem, 6vw, 4.75rem); line-height: 1.2; }
+.x-posts {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.x-post { border-top: 3px solid $ink; min-width: 0; padding-top: 12px; }
+.x-post__link { display: inline-block; font-size: .875rem; font-weight: 700; padding: 8px 0; text-decoration: underline; }
+
 .manifesto { background: $lime; padding: clamp(70px, 10vw, 130px) 24px; text-align: center; }
 .manifesto .eyebrow { color: $ink; justify-content: center; }
 .manifesto__copy { font: 900 clamp(1.375rem, 5.5vw, 5.4rem)/1.3 'Barlow Condensed', 'Noto Sans JP', sans-serif; letter-spacing: -.03em; margin: 0; }
