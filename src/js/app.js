@@ -18,6 +18,13 @@ const dateFormatter = new Intl.DateTimeFormat('ja-JP', {
   hour: '2-digit',
   minute: '2-digit',
 });
+const dayFormatter = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo',
+  month: 'numeric',
+  day: 'numeric',
+});
+const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
+const parsePublishedAt = (value) => Date.parse(dateOnly.test(value) ? `${value}T00:00:00+09:00` : value);
 
 const escapeHtml = (value = '') => value
   .replaceAll('&', '&amp;')
@@ -27,8 +34,9 @@ const escapeHtml = (value = '') => value
   .replaceAll("'", '&#039;');
 
 const formatDate = (value) => {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : dateFormatter.format(date);
+  const date = parsePublishedAt(value);
+  if (Number.isNaN(date)) return '';
+  return (dateOnly.test(value) ? dayFormatter : dateFormatter).format(date);
 };
 
 const articleMarkup = (article, index) => {
@@ -57,7 +65,7 @@ const renderArticles = () => {
   const direction = newsOrder.value === 'oldest' ? 1 : -1;
   const articles = state.articles
     .filter((article) => !source || article.source === source)
-    .sort((a, b) => direction * (Date.parse(a.publishedAt) - Date.parse(b.publishedAt)));
+    .sort((a, b) => direction * (parsePublishedAt(a.publishedAt) - parsePublishedAt(b.publishedAt)));
 
   grid.innerHTML = articles.slice(0, state.visibleArticles).map(articleMarkup).join('');
   showMore.hidden = state.visibleArticles >= articles.length;
