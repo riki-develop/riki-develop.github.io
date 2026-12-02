@@ -8,6 +8,8 @@ const newsFeeds = [
   { url: 'https://web.gekisaka.jp/feed?category=foreign', fallbackCategory: '海外' },
 ];
 
+const bbcFootballFeed = 'https://feeds.bbci.co.uk/sport/football/rss.xml';
+
 const videoFeeds = [
   { channel: 'Jリーグ公式', id: 'UCWc-XpFHPK1SwGcvpFPZ8NA' },
   { channel: 'FIFA', id: 'UCpcTrCXblq78GZrTUTLWeBw' },
@@ -59,20 +61,35 @@ const fetchXml = (url, redirects = 0) => new Promise((resolvePromise, reject) =>
   request.on('error', reject);
 });
 
-const parseNews = (xml, fallbackCategory) => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].map((match) => {
-  const item = match[1];
+const parseNews = (xml, fallbackCategory) => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].flatMap(([, item]) => {
+  const title = stripHtml(tag(item, 'title'));
+  const url = tag(item, 'link');
+  const publishedAt = Date.parse(tag(item, 'pubDate'));
+  if (!title || !url || !Number.isFinite(publishedAt)) return [];
+
   const content = tag(item, 'content:encoded');
   const summary = stripHtml(tag(item, 'description'));
-  return {
-    title: stripHtml(tag(item, 'title')),
-    url: tag(item, 'link'),
+  return [{
+    title,
+    url,
     image: attr(content, 'img', 'src'),
     summary: summary.slice(0, 150),
     category: tag(item, 'category') || fallbackCategory,
     source: 'ゲキサカ',
-    publishedAt: new Date(tag(item, 'pubDate')).toISOString(),
-  };
-}).filter((article) => article.title && article.url);
+    publishedAt: new Date(publishedAt).toISOString(),
+  }];
+});
+
+const parseBbcHeadlines = (xml) => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].flatMap(([, item]) => {
+  const title = tag(item, 'title');
+  const url = tag(item, 'link');
+  const publishedAt = Date.parse(tag(item, 'pubDate'));
+  if (!title || !/^https:\/\/(?:www\.)?bbc\.(?:co\.uk|com)\/sport\//i.test(url) || !Number.isFinite(publishedAt)) {
+    return [];
+  }
+
+  return [{ title, url, source: 'BBC Sport', publishedAt: new Date(publishedAt).toISOString() }];
+});
 
 const parseVideos = (xml, channel) => [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/gi)].map((match) => {
   const entry = match[1];
@@ -93,17 +110,24 @@ const settleFeeds = async (feeds, loader) => {
   return results.flatMap((result) => result.status === 'fulfilled' ? result.value : []);
 };
 
-const articles = await settleFeeds(newsFeeds, async (feed) => parseNews(await fetchXml(feed.url), feed.fallbackCategory));
-const videos = await settleFeeds(videoFeeds, async (feed) => parseVideos(
-  await fetchXml(`https://www.youtube.com/feeds/videos.xml?channel_id=${feed.id}`),
-  feed.channel,
-));
+const [gekisakaArticles, bbcArticles, videos] = await Promise.all([
+  settleFeeds(newsFeeds, async (feed) => parseNews(await fetchXml(feed.url), feed.fallbackCategory)),
+  settleFeeds([bbcFootballFeed], async (url) => parseBbcHeadlines(await fetchXml(url))),
+  settleFeeds(videoFeeds, async (feed) => parseVideos(
+    await fetchXml(`https://www.youtube.com/feeds/videos.xml?channel_id=${feed.id}`),
+    feed.channel,
+  )),
+]);
 
 const uniqueBy = (items, key) => [...new Map(items.map((item) => [item[key], item])).values()];
+const newestFirst = (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt);
 const content = {
   generatedAt: new Date().toISOString(),
-  articles: uniqueBy(articles, 'url').sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)).slice(0, 18),
-  videos: uniqueBy(videos, 'id').sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)).slice(0, 24),
+  articles: [
+    ...uniqueBy(gekisakaArticles, 'url').sort(newestFirst).slice(0, 18),
+    ...uniqueBy(bbcArticles, 'url').sort(newestFirst).slice(0, 6),
+  ].sort(newestFirst),
+  videos: uniqueBy(videos, 'id').sort(newestFirst).slice(0, 24),
 };
 
 if (!content.articles.length || content.videos.length < 3) {

@@ -31,21 +31,24 @@ const formatDate = (value) => {
   return Number.isNaN(date.getTime()) ? '' : dateFormatter.format(date);
 };
 
-const articleMarkup = (article, index) => `
+const articleMarkup = (article, index) => {
+  const isBbcArticle = article.source === 'BBC Sport';
+  return `
   <article class="news-card ${index === 0 ? 'news-card--lead' : ''}">
     <a href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">
-      <div class="news-card__media">
+      ${isBbcArticle ? '' : `<div class="news-card__media">
         ${article.image ? `<img src="${escapeHtml(article.image)}" alt="" loading="lazy" />` : '<div class="news-card__fallback">FOOTBALL</div>'}
         <span class="news-card__category">${escapeHtml(article.category || 'NEWS')}</span>
-      </div>
+      </div>`}
       <div class="news-card__body">
         <p class="news-card__meta"><span>${escapeHtml(article.source)}</span><time datetime="${escapeHtml(article.publishedAt)}">${formatDate(article.publishedAt)}</time></p>
-        <h3>${escapeHtml(article.title)}</h3>
+        <h3${isBbcArticle ? ' lang="en"' : ''}>${escapeHtml(article.title)}</h3>
         ${index === 0 && article.summary ? `<p class="news-card__summary">${escapeHtml(article.summary)}</p>` : ''}
         <span class="text-link">記事を読む</span>
       </div>
     </a>
   </article>`;
+};
 
 const renderArticles = () => {
   const grid = document.querySelector('#news-grid');
