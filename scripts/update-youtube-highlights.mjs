@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const apiKey = process.env.YOUTUBE_API_KEY?.trim();
 const searches = [
-  { league: 'jleague', query: 'ハイライト', channelId: 'UCWc-XpFHPK1SwGcvpFPZ8NA' },
+  { league: 'jleague', query: 'ハイライト', channelId: 'UCyzs0YrgWiL2wdROpajnO1Q' },
   { league: 'premier-league', query: 'highlights', channelId: 'UCG5qGWdu8nIRZqJ_GgDwQ-w' },
 ];
 
