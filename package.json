@@ -7,9 +7,7 @@
   "scripts": {
     "dev": "vite",
     "update:content": "node scripts/update-content.mjs",
-    "clean:pages": "node scripts/clean-pages.mjs",
-    "copy:pages": "node scripts/copy-pages-assets.mjs",
-    "build": "npm run clean:pages && vite build && npm run copy:pages",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {},

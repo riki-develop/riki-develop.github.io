@@ -1,5 +1,5 @@
 node_modules/
-dist/
+/dist/
 .DS_Store
 *.log
 .env
@@ -8,6 +8,4 @@ dist/
 .vscode/
 *.swp
 *.swo
-dist
 /public/data/youtube-highlights.json
-/data/youtube-highlights.json

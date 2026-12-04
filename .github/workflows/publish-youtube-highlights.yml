@@ -25,39 +25,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check YouTube configuration
-        id: config
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: |
-          if [ -n "$YOUTUBE_API_KEY" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "YouTube highlights are waiting for the YOUTUBE_API_KEY secret."
-          fi
       - uses: actions/configure-pages@v5
-        if: steps.config.outputs.enabled == 'true'
       - uses: actions/setup-node@v4
-        if: steps.config.outputs.enabled == 'true'
         with:
           node-version: 20
+          cache: npm
+      - run: npm ci
       - name: Search for highlights
-        if: steps.config.outputs.enabled == 'true'
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: node scripts/update-youtube-highlights.mjs
-      - name: Prepare public files
-        if: steps.config.outputs.enabled == 'true'
-        run: |
-          mkdir -p dist/data
-          cp index.html dist/
-          cp -R assets images dist/
-          cp public/data/content.json public/data/youtube-highlights.json dist/data/
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v4
-        if: steps.config.outputs.enabled == 'true'
         with:
           path: dist
           retention-days: 1
       - uses: actions/deploy-pages@v4
-        if: steps.config.outputs.enabled == 'true'
         id: deployment

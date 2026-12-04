@@ -26,7 +26,7 @@ GitHub Actions が毎時17分に、ゲキサカと BBC Sport の記事、Jリー
 
 プレミアリーグ公式とマンチェスター・ユナイテッド公式の YouTube から、ページを開くたびに各チャンネル1本以上、合計3本をランダムに表示します。毎時37分に YouTube Data API v3 で検索し、1回の更新で検索枠を2回分使います。結果は公開用のファイルに保存します。取得できた動画が少ないときや、結果が48時間以上古いときは、事前に選んだ公式動画で補います。
 
-有効にするには、Google Cloud で YouTube Data API v3 を有効にし、APIキーを GitHub のリポジトリシークレット `YOUTUBE_API_KEY` に登録します。GitHub の **Settings → Pages → Source** で **GitHub Actions** を選び、**Actions → Publish site with YouTube highlights** を実行してください。
+ハイライトの自動取得を有効にするには、Google Cloud で YouTube Data API v3 を有効にし、APIキーを GitHub のリポジトリシークレット `YOUTUBE_API_KEY` に登録します。GitHub の **Settings → Pages → Source** で **GitHub Actions** を選び、**Actions → Publish site with YouTube highlights** を実行してください。
 
 ## ユナイテッド試合ガイドの更新
 
@@ -35,8 +35,9 @@ GitHub Actions が毎時17分に、ゲキサカと BBC Sport の記事、Jリー
 ## 主なフォルダ
 
 - `src/` — ページの見た目や動きを編集する場所
-- `public/data/` — ニュースと動画のデータの保存先
-- `scripts/` — データの取得や公開用ファイルの準備をする処理
+- `public/` — サイトで使う画像とニュース・動画のデータ
+- `dist/` — ビルドで生成する公開用フォルダ。GitHub Actions がビルドして GitHub Pages に公開します
+- `scripts/` — データを取得する処理
 - `.github/workflows/` — 自動更新の設定
 
 ## 手元で確認する
@@ -49,3 +50,5 @@ npm run dev
 ```
 
 ターミナルに表示された URL をブラウザで開くと、サイトを確認できます。
+
+公開用ファイルを手元で確認するには、`npm run build` で `dist/` を作り、`npm run preview` を実行します。

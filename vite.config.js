@@ -1,19 +1,14 @@
-import { resolve } from 'path'
 import { defineConfig } from 'vite'
-import sass from 'sass'
 
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   root: 'src',
-  publicDir: command === 'serve' ? '../public' : false,
+  publicDir: '../public',
   build: {
-    outDir: '..',
-    emptyOutDir: false,
-    rollupOptions: {
-      input: resolve(__dirname, 'src/index.html')
-    }
+    outDir: '../dist',
+    emptyOutDir: true
   },
   server: {
     port: 5173,
     open: true
   }
-}))
+})
