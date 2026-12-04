@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="マンチェスター・ユナイテッドの試合結果、公式ハイライト、次戦の日本時間と視聴先をひとつに。" />
     <title>マンチェスター・ユナイテッド試合ガイド | THE FOOTBALL TIMES</title>
-    <script type="module" crossorigin src="/assets/index-49e5d14f.js"></script>
-    <link rel="stylesheet" href="/assets/index-0f53d42f.css">
+    <script type="module" crossorigin src="/assets/index-c79e4e91.js"></script>
+    <link rel="stylesheet" href="/assets/index-d7e1722c.css">
   </head>
   <body>
     <header class="site-header">
@@ -119,17 +119,8 @@
         </div>
         <section class="highlights" aria-labelledby="highlights-title">
           <h3 id="highlights-title">試合ハイライト</h3>
-          <div class="highlights__grid">
-            <article data-highlight="jleague">
-              <h4>Jリーグ</h4>
-              <div class="highlights__player" hidden></div>
-              <a href="https://www.youtube.com/results?search_query=J%E3%83%AA%E3%83%BC%E3%82%B0+%E3%83%8F%E3%82%A4%E3%83%A9%E3%82%A4%E3%83%88">JリーグのハイライトをYouTubeで探す</a>
-            </article>
-            <article data-highlight="premier-league">
-              <h4>プレミアリーグ</h4>
-              <div class="highlights__player" hidden></div>
-              <a href="https://www.youtube.com/results?search_query=Premier+League+highlights">プレミアリーグのハイライトをYouTubeで探す</a>
-            </article>
+          <div id="highlights-grid" class="highlights__grid" aria-live="polite">
+            <div class="loading-card loading-card--dark">試合ハイライトを選んでいます…</div>
           </div>
           <p class="highlights__policies"><a href="https://www.youtube.com/t/terms">YouTube 利用規約</a> · <a href="https://policies.google.com/privacy">Google プライバシーポリシー</a></p>
         </section>

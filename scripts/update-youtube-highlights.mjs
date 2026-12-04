@@ -2,15 +2,15 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const apiKey = process.env.YOUTUBE_API_KEY?.trim();
 const searches = [
-  { league: 'jleague', query: 'ハイライト', channelId: 'UCyzs0YrgWiL2wdROpajnO1Q' },
-  { league: 'premier-league', query: 'highlights', channelId: 'UCG5qGWdu8nIRZqJ_GgDwQ-w' },
+  { source: 'premier-league', query: 'highlights|best goals', channelId: 'UCG5qGWdu8nIRZqJ_GgDwQ-w' },
+  { source: 'manchester-united', query: 'highlights', channelId: 'UCMmVPVb0BwSIOWVeDwlPocQ' },
 ];
 
-async function findHighlight({ league, query, channelId }) {
+async function findHighlights({ source, query, channelId }) {
   const url = new URL('https://www.googleapis.com/youtube/v3/search');
   url.search = new URLSearchParams({
     part: 'snippet',
-    fields: 'items(id/videoId,snippet/title)',
+    fields: 'items(id/videoId)',
     type: 'video',
     q: query,
     channelId,
@@ -25,25 +25,23 @@ async function findHighlight({ league, query, channelId }) {
   });
   if (!response.ok) throw new Error(`YouTube search returned HTTP ${response.status}`);
   const { items } = await response.json();
-  const match = items?.find(({ id, snippet }) =>
-    /^[A-Za-z0-9_-]{11}$/.test(id?.videoId ?? '') &&
-    snippet?.title?.toLowerCase().includes(query.toLowerCase())
-  );
-  return [league, match?.id.videoId ?? null];
+  const ids = (items ?? []).map(({ id }) => id?.videoId)
+    .filter((id) => /^[A-Za-z0-9_-]{11}$/.test(id ?? ''));
+  return [source, [...new Set(ids)].slice(0, 6)];
 }
 
 if (!apiKey) {
-  console.log('YouTube API key is not configured; highlights will use search links.');
+  console.log('YouTube API key is not configured; highlights will use the curated videos.');
 } else {
-  const results = await Promise.allSettled(searches.map(findHighlight));
+  const results = await Promise.allSettled(searches.map(findHighlights));
   const videos = {};
   for (const [index, result] of results.entries()) {
     if (result.status === 'fulfilled') {
-      const [league, id] = result.value;
-      if (id) videos[league] = id;
+      const [source, ids] = result.value;
+      if (ids.length) videos[source] = ids;
     } else {
       // Keep credentials and raw responses out of workflow logs.
-      console.warn(`YouTube search failed for ${searches[index].league}.`);
+      console.warn(`YouTube search failed for ${searches[index].source}.`);
     }
   }
 

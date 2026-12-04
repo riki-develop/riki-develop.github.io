@@ -24,7 +24,7 @@ GitHub Actions が毎時17分に、ゲキサカと BBC Sport の記事、Jリー
 
 ## YouTube の試合ハイライト
 
-Jリーグ公式ハイライト動画チャンネルとプレミアリーグ公式チャンネルを YouTube Data API v3 で検索し、埋め込み可能なハイライトを各1本表示します。毎時37分に検索し、1回の更新で検索枠を2回分使います。検索結果は公開用のファイルだけに保存し、Git の履歴には入れません。結果がないときや48時間以上古いときは、YouTube の検索リンクを表示します。
+プレミアリーグ公式とマンチェスター・ユナイテッド公式の YouTube から、ページを開くたびに各チャンネル1本以上、合計3本をランダムに表示します。毎時37分に YouTube Data API v3 で検索し、1回の更新で検索枠を2回分使います。結果は公開用のファイルに保存します。取得できた動画が少ないときや、結果が48時間以上古いときは、事前に選んだ公式動画で補います。
 
 有効にするには、Google Cloud で YouTube Data API v3 を有効にし、APIキーを GitHub のリポジトリシークレット `YOUTUBE_API_KEY` に登録します。GitHub の **Settings → Pages → Source** で **GitHub Actions** を選び、**Actions → Publish site with YouTube highlights** を実行してください。
 

@@ -3,7 +3,7 @@
 $ink: #171315;
 $paper: #f6f3f1;
 $white: #fff;
-$red: #c8102e;
+$red: #ca3725;
 $red-light: #ff7b8c;
 $muted: #65706c;
 $line: #cdd2ca;
@@ -162,7 +162,7 @@ h1 em { color: $red-light; font-style: italic; }
 .video-card time { color: #89918e; font-size: .7rem; }
 
 .highlights { border-top: 1px solid rgba($white, .2); margin-top: 48px; padding-top: 28px; }
-.highlights__grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.highlights__grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .highlights__grid h4 { margin: 0 0 12px; }
 .highlights__player iframe { aspect-ratio: 16 / 9; border: 0; display: block; min-height: 200px; width: 100%; }
 .highlights a { text-decoration: underline; }

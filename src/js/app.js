@@ -151,7 +151,20 @@ const renderVideos = () => {
     </article>`).join('');
 };
 
-const loadHighlights = async () => {
+const highlightSources = [
+  {
+    key: 'premier-league',
+    label: 'プレミアリーグ公式',
+    fallback: ['ECy9JJndqBY', '7bwGAuuKEuQ'],
+  },
+  {
+    key: 'manchester-united',
+    label: 'マンチェスター・ユナイテッド公式',
+    fallback: ['ktIYwUO4hzg', '6yRcbNZcKgg'],
+  },
+];
+
+const fetchHighlights = async () => {
   try {
     const response = await fetch('./data/youtube-highlights.json', {
       cache: 'no-store',
@@ -160,27 +173,37 @@ const loadHighlights = async () => {
     if (!response.ok) return;
     const { refreshedAt, videos } = await response.json();
     const age = Date.now() - Date.parse(refreshedAt);
-    if (!Number.isFinite(age) || age > 48 * 60 * 60 * 1000) return;
-
-    for (const card of document.querySelectorAll('[data-highlight]')) {
-      const videoId = videos?.[card.dataset.highlight];
-      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId ?? '')) continue;
-      const player = card.querySelector('.highlights__player');
-      const iframe = document.createElement('iframe');
-      iframe.title = `${card.querySelector('h4').textContent}のハイライト（YouTube）`;
-      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
-      iframe.loading = 'lazy';
-      iframe.allow = 'encrypted-media; picture-in-picture; fullscreen';
-      iframe.allowFullscreen = true;
-      player.append(iframe);
-      player.hidden = false;
-      const link = card.querySelector('a');
-      link.href = `https://www.youtube.com/watch?v=${videoId}`;
-      link.textContent = `${card.querySelector('h4').textContent}の動画をYouTubeで開く`;
-    }
+    if (age >= 0 && age < 48 * 60 * 60 * 1000) return videos;
   } catch {
-    // The YouTube search links remain usable without the API results.
+    // The curated videos cover missing or unavailable API results.
   }
+};
+
+const loadHighlights = async () => {
+  const videos = await fetchHighlights();
+  const sources = highlightSources.map(({ key, label, fallback }) => {
+    const results = [videos?.[key]].flat();
+    const ids = results.filter((id) => typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id));
+    const fresh = shuffle([...new Set(ids)]).map((id) => ({ id, label }));
+    const curated = shuffle(fallback).map((id) => ({ id, label }));
+    return { fresh, curated };
+  });
+
+  const selected = sources.map(({ fresh, curated }) => fresh[0] ?? curated[0]);
+  const isUnselected = ({ id }) => selected.every((video) => video.id !== id);
+  const moreFresh = sources.flatMap(({ fresh }) => fresh).filter(isUnselected);
+  const moreCurated = sources.flatMap(({ curated }) => curated).filter(isUnselected);
+  const third = shuffle(moreFresh.length ? moreFresh : moreCurated)[0];
+
+  document.querySelector('#highlights-grid').innerHTML = shuffle([...selected, third]).map(({ id, label }) => `
+    <article>
+      <h4>${label}</h4>
+      <div class="highlights__player">
+        <iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${label}のハイライト（YouTube）"
+          loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">YouTubeで見る</a>
+    </article>`).join('');
 };
 
 const showError = () => {
