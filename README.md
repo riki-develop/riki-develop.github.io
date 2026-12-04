@@ -28,6 +28,10 @@ Jリーグ公式ハイライト動画チャンネルとプレミアリーグ公�
 
 有効にするには、Google Cloud で YouTube Data API v3 を有効にし、APIキーを GitHub のリポジトリシークレット `YOUTUBE_API_KEY` に登録します。GitHub の **Settings → Pages → Source** で **GitHub Actions** を選び、**Actions → Publish site with YouTube highlights** を実行してください。
 
+## ユナイテッド試合ガイドの更新
+
+試合ごとに `src/index.html` の `#united` を編集します。結果・公式ハイライト・試合レポートを差し替え、次戦の対戦相手と日本時間、視聴先を確認します。次戦の `time` は表示文と `datetime` の両方を更新します。キックオフを過ぎると日程の案内はクラブ公式ページに切り替わります。
+
 ## 主なフォルダ
 
 - `src/` — ページの見た目や動きを編集する場所

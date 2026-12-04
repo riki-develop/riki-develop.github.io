@@ -234,6 +234,12 @@ document.querySelector('#show-more').addEventListener('click', () => {
 
 document.querySelector('#shuffle-videos').addEventListener('click', renderVideos);
 
+const nextKickoff = document.querySelector('#next-match-kickoff');
+if (Date.parse(nextKickoff.dateTime) <= Date.now()) {
+  document.querySelector('#next-match-details').hidden = true;
+  document.querySelector('#next-match-expired').hidden = false;
+}
+
 loadContent();
 renderXPosts();
 loadHighlights();

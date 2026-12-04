@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="ゲキサカ、BBC Sport、サッカーキング、Number Web のサッカー記事とおすすめ動画を一覧でチェック。" />
-    <title>THE FOOTBALL TIMES</title>
-    <script type="module" crossorigin src="/assets/index-9c2ade84.js"></script>
-    <link rel="stylesheet" href="/assets/index-8cc2af09.css">
+    <meta name="description" content="マンチェスター・ユナイテッドの試合結果、公式ハイライト、次戦の日本時間と視聴先をひとつに。" />
+    <title>マンチェスター・ユナイテッド試合ガイド | THE FOOTBALL TIMES</title>
+    <script type="module" crossorigin src="/assets/index-49e5d14f.js"></script>
+    <link rel="stylesheet" href="/assets/index-0f53d42f.css">
   </head>
   <body>
     <header class="site-header">
@@ -15,6 +15,7 @@
         <span>THE FOOTBALL TIMES</span>
       </a>
       <nav class="site-nav" aria-label="メインナビゲーション">
+        <a href="#united">UNITED</a>
         <a href="#latest">LATEST</a>
         <a href="#videos">VIDEOS</a>
         <a href="#social">X</a>
@@ -26,13 +27,12 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero__overlay"></div>
         <div class="hero__content">
-          <p class="eyebrow"><span class="live-dot"></span> LIVE FOOTBALL FEED</p>
-          <h1 id="hero-title">FOOTBALL<br /><em>NEVER STOPS.</em></h1>
-          <p class="hero__lead">国内から欧州まで。いま起きているサッカーの熱を、ニュースと映像で。</p>
-          <a class="primary-link" href="#latest">最新ニュースを見る</a>
+          <h1 id="hero-title">MANCHESTER<br /><em>UNITED</em></h1>
+          <p class="hero__lead">ユナイテッドの試合を、翌朝3分で追える。公式ハイライトと、次の試合の視聴先をひとつに。</p>
+          <a class="primary-link" href="#united">試合をチェック</a>
         </div>
         <div class="hero__status">
-          <span>DATA UPDATE</span>
+          <span>ニュースフィード更新</span>
           <time id="last-updated">読み込み中</time>
         </div>
       </section>
@@ -46,13 +46,43 @@
         <a href="https://www.bundesliga.com/" target="_blank" rel="noopener noreferrer">BUNDESLIGA</a>
       </section>
 
+      <section id="united" class="section section--united" aria-labelledby="united-title">
+        <div class="section-heading">
+          <h2 id="united-title">ユナイテッド試合ガイド</h2>
+        </div>
+        <div class="match-grid">
+          <article class="match-card" aria-labelledby="last-match-title">
+            <p class="match-card__label">掲載中の試合結果</p>
+            <h3 id="last-match-title" class="match-card__opponent">ニューカッスル戦</h3>
+            <p class="match-card__meta">プレミアリーグ · <time datetime="2026-12-03T05:15:00+09:00">12月3日（木）</time>（日本時間）</p>
+            <p class="match-card__score">ニューカッスル <strong>2–1</strong> マンチェスターU</p>
+            <div class="highlights__player match-card__player">
+              <iframe src="https://www.youtube-nocookie.com/embed/_9duuMzxpaU" title="ニューカッスル対マンチェスターUの公式ハイライト" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+            </div>
+            <a class="match-card__primary" href="https://www.youtube.com/watch?v=_9duuMzxpaU">公式ハイライトをYouTubeで見る</a>
+            <a class="match-card__secondary" href="https://www.manutd.com/en/matches/mens-team/newcastle-united-fc-v-manchester-united-premier-league-20261202">クラブ公式の試合レポート</a>
+          </article>
+          <article class="match-card" aria-labelledby="next-match-title">
+            <h3 id="next-match-title" class="match-card__label">次の試合</h3>
+            <div id="next-match-details">
+              <p class="match-card__opponent">コヴェントリー戦</p>
+              <p class="match-card__meta">プレミアリーグ · オールド・トラッフォード</p>
+              <p class="match-card__kickoff"><time id="next-match-kickoff" datetime="2026-12-06T00:00:00+09:00">12月6日（日）0:00</time> <span>日本時間</span></p>
+              <a class="match-card__primary" href="https://www.video.unext.jp/lp/football_pack">U-NEXTでプレミアリーグの配信を確認</a>
+            </div>
+            <p id="next-match-expired" hidden>最新の試合予定はクラブ公式の日程をご確認ください。</p>
+            <a class="match-card__secondary" href="https://www.manutd.com/en/matches/mens-team/fixtures">クラブ公式の日程・結果</a>
+          </article>
+        </div>
+      </section>
+
       <section id="latest" class="section section--news" aria-labelledby="latest-title">
         <div class="section-heading">
           <div>
             <p class="eyebrow">LATEST STORIES</p>
             <h2 id="latest-title">最新ニュース</h2>
           </div>
-          <p>ゲキサカ・BBC Sport の新着と、サッカーキング・Number Web の注目記事</p>
+          <p>ユナイテッド以外も含む国内外のサッカーニュース</p>
         </div>
         <div class="news-controls">
           <label for="news-source">媒体
@@ -124,7 +154,7 @@
         <strong>THE FOOTBALL TIMES</strong>
       </div>
       <p>記事の出典 <a href="https://web.gekisaka.jp/" target="_blank" rel="noopener noreferrer">ゲキサカ</a>・<a href="https://www.bbc.com/sport/football" target="_blank" rel="noopener noreferrer">BBC Sport</a>・<a href="https://www.soccer-king.jp/" target="_blank" rel="noopener noreferrer">サッカーキング</a>・<a href="https://number.bunshun.jp/" target="_blank" rel="noopener noreferrer">Number Web</a> / Videos via YouTube official channels</p>
-      <small>© 2026 Football Times</small>
+      <small>© 2026 Football Times · 非公式ファンサイト</small>
     </footer>
 
     <a class="back-to-top" href="#top" aria-label="ページ先頭へ戻る">TOP</a>
