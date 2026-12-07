@@ -38,6 +38,8 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: node scripts/update-youtube-highlights.mjs
       - run: npm run build
+        env:
+          GTM_CONTAINER_ID: ${{ vars.GTM_CONTAINER_ID }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

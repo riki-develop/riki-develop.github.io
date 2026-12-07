@@ -1,3 +1,5 @@
+import { trackEvent } from './analytics.js';
+
 const player = document.querySelector('#video-player');
 const frame = document.querySelector('#video-frame');
 const external = document.querySelector('#video-external');
@@ -60,20 +62,23 @@ function makeCard({ id, title, label, canEmbed }) {
   link.querySelector('img').src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
   link.querySelector('p').textContent = label;
   link.querySelector('h4').textContent = title;
-  if (canEmbed) {
-    link.addEventListener('click', (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      const iframe = document.createElement('iframe');
-      iframe.title = title;
-      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
-      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      iframe.allowFullscreen = true;
-      external.href = link.href;
-      frame.replaceChildren(iframe);
-      player.showModal();
-    });
-  }
+  const trackVideoClick = () => trackEvent('video_click', { video_id: id, video_source: label });
+  link.addEventListener('click', (event) => {
+    trackVideoClick();
+    if (!canEmbed || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const iframe = document.createElement('iframe');
+    iframe.title = title;
+    iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    external.href = link.href;
+    frame.replaceChildren(iframe);
+    player.showModal();
+  });
+  link.addEventListener('auxclick', (event) => {
+    if (event.button === 1) trackVideoClick();
+  });
   card.append(link);
   return card;
 }

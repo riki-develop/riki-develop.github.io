@@ -2,6 +2,7 @@ import '../styles/main.scss';
 import { selectedArticles } from './selectedArticles.js';
 import { selectedXPosts } from './selectedXPosts.js';
 import { loadVideos } from './videos.js';
+import { trackEvent } from './analytics.js';
 
 const newsSource = document.querySelector('#news-source');
 const newsOrder = document.querySelector('#news-order');
@@ -32,13 +33,20 @@ const renderArticles = () => {
     const grid = document.querySelector(`#news-${group}`);
     grid.innerHTML = visible.map(({ source, title, publishedAt, url }) => `
       <article class="news-card">
-        <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+        <a href="${escapeHtml(url)}" data-article-source="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">
           <p class="news-card__meta"><span>${escapeHtml(source)}</span>
             <time datetime="${escapeHtml(publishedAt)}">${dayFormatter.format(publishedTime(publishedAt))}</time></p>
           <h4${source === bbcSource ? ' lang="en"' : ''}>${escapeHtml(title)}</h4>
         </a>
       </article>`).join('') || '<p class="news-empty">該当する記事はありません。</p>';
   }
+};
+
+const trackArticleClick = (event) => {
+  if (event.type === 'auxclick' && event.button !== 1) return;
+  const link = event.target.closest('a[data-article-source]');
+  if (!link) return;
+  trackEvent('article_click', { article_url: link.href, article_source: link.dataset.articleSource });
 };
 
 const loadBbcArticles = async () => {
@@ -137,6 +145,10 @@ for (const source of sources.sort((a, b) => a.localeCompare(b, 'ja'))) {
 }
 newsSource.addEventListener('change', renderArticles);
 newsOrder.addEventListener('change', renderArticles);
+
+const latest = document.querySelector('#latest');
+latest.addEventListener('click', trackArticleClick);
+latest.addEventListener('auxclick', trackArticleClick);
 
 renderArticles();
 loadBbcArticles();

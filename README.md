@@ -18,6 +18,19 @@
 
 YouTube の自動更新には、GitHub のリポジトリシークレット `YOUTUBE_API_KEY` が必要です。GitHub Actions が `master` への push 時と毎時37分に動画を取得し、`dist/` を GitHub Pages に公開します。
 
+## アクセス計測
+
+GitHub の **Settings → Secrets and variables → Actions → Variables** に、Web用のGTMコンテナIDを `GTM_CONTAINER_ID` として登録します。登録後の公開から、サイトがGTMを読み込みます。手元で試す場合は、プロジェクト直下の `.env.local` に同じ変数を設定してビルドします。
+
+GTMでは、GA4の測定ID（`G-` で始まるID）を使う **Google タグ**を全ページで実行するよう設定します。クリックもGA4で集計するには、次のカスタムイベントをトリガーに、それぞれ同じ名前のGA4イベントタグを設定してコンテナを公開します。
+
+| イベント名 | 計測する操作 | データレイヤーの変数 |
+| --- | --- | --- |
+| `video_click` | 公式動画カードを開く | `video_id`、`video_source` |
+| `article_click` | 元記事へのリンクを開く | `article_url`、`article_source` |
+
+[GTMでGA4を設定する](https://support.google.com/tagmanager/answer/9442095?hl=ja)
+
 ## 主なフォルダ
 
 - `src/` — ページ、スタイル、表示処理。
