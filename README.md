@@ -1,54 +1,37 @@
-# THE FOOTBALL TIMES
+# UNITED FOOTBALL TIMES
 
-国内外のサッカーニュースと、おすすめの YouTube 動画をまとめたサイトです。
+マンチェスター・ユナイテッドを中心に、公式動画と国内外のサッカーニュースを届ける非公式ファンサイトです。
 
 [公開サイトを見る](https://riki-develop.github.io/)
 
 ## 使っている技術
 
-- **HTML・SCSS・JavaScript** — ページの骨組み、見た目、記事や動画の表示を担当します。SCSS は見た目を整える CSS を書きやすくしたものです。
-- **Vite** — 開発中にサイトを確認したり、公開用のファイルにまとめたりする道具です。
-- **GitHub Pages・GitHub Actions** — Pages がサイトを公開し、Actions が記事と動画のデータを定期的に取得します。
+- **HTML・SCSS・JavaScript** — ページの構成、見た目、記事や動画の表示。
+- **Vite** — 手元での確認と公開用ファイルの生成。
+- **GitHub Actions・GitHub Pages** — 動画一覧の更新、ビルド、公開。
 
-静的サイトなので、専用のサーバーやデータベースを用意せずに公開できます。
+## 動画と記事の更新
 
-## ニュースと動画の更新
+- **公式動画** — YouTube Data API で動画を取得し、上にマンチェスターU公式の新着を3本、下にプレミアリーグ公式のハイライトを6本表示します。PCは3列、スマホは2列です。取得件数が足りない場合は、事前に選んだ公式動画で補います。
+- **ニュース** — 海外・国内に分けて新しい順に表示します。BBC Sport のマンチェスターU向けRSSから、英語の見出し・公開日・元記事へのリンクを最大4件取得します。GitHub Actions の公開時に自動で更新し、手元では `npm run update:news` で取得できます。手動で選んだ記事は `src/js/selectedArticles.js` に登録します。
+- **Xピックアップ** — `src/js/selectedXPosts.js` に登録した公開投稿から9件をランダムに選びます。PCでは3件ずつ表示し、横スワイプや前後ボタンで移動できます。
 
-GitHub Actions が毎時17分に、ゲキサカと BBC Sport の記事、Jリーグ公式・FIFA・サッカーキングの YouTube 動画の新着情報を取得します。各サイトの RSS（新着情報の一覧）を読み込み、結果を JSON というデータファイルに保存します。
-
-公開サイトはそのデータを読み込み、ニュースを新しい順に表示します。動画は候補からランダムに3本を表示し、ボタンで選び直せます。
-
-「最新ニュース」には、ゲキサカの記事（最大18件）、BBC Sport のサッカー記事（最大6件）、サッカーキングと Number Web の記事（手動で選んだ各5件）が並びます。BBC Sport は英語の見出し・媒体名・公開日時を表示し、元記事へリンクします。サッカーキングと Number Web の紹介見出し・リンク・公開日は `src/js/selectedArticles.js` で手動更新します。
-
-「Xピックアップ」には、登録した公開投稿から3件を選んで表示します。候補は `src/js/selectedXPosts.js` で手動更新します。
-
-## YouTube の試合ハイライト
-
-プレミアリーグ公式とマンチェスター・ユナイテッド公式の YouTube から、ページを開くたびに各チャンネル1本以上、合計3本をランダムに表示します。毎時37分に YouTube Data API v3 で検索し、1回の更新で検索枠を2回分使います。結果は公開用のファイルに保存します。取得できた動画が少ないときや、結果が48時間以上古いときは、事前に選んだ公式動画で補います。
-
-ハイライトの自動取得を有効にするには、Google Cloud で YouTube Data API v3 を有効にし、APIキーを GitHub のリポジトリシークレット `YOUTUBE_API_KEY` に登録します。GitHub の **Settings → Pages → Source** で **GitHub Actions** を選び、**Actions → Publish site with YouTube highlights** を実行してください。
-
-## ユナイテッド試合ガイドの更新
-
-試合ごとに `src/index.html` の `#united` を編集します。結果・公式ハイライト・試合レポートを差し替え、次戦の対戦相手と日本時間、視聴先を確認します。次戦の `time` は表示文と `datetime` の両方を更新します。キックオフを過ぎると日程の案内はクラブ公式ページに切り替わります。
+YouTube の自動更新には、GitHub のリポジトリシークレット `YOUTUBE_API_KEY` が必要です。GitHub Actions が `master` への push 時と毎時37分に動画を取得し、`dist/` を GitHub Pages に公開します。
 
 ## 主なフォルダ
 
-- `src/` — ページの見た目や動きを編集する場所
-- `public/` — サイトで使う画像とニュース・動画のデータ
-- `dist/` — ビルドで生成する公開用フォルダ。GitHub Actions がビルドして GitHub Pages に公開します
-- `scripts/` — データを取得する処理
-- `.github/workflows/` — 自動更新の設定
+- `src/` — ページ、スタイル、表示処理。
+- `public/` — メインビジュアルなど、ビルドに含める素材。
+- `scripts/` — YouTube データの取得処理。
+- `dist/` — ビルドで生成される公開用フォルダ。
 
 ## 手元で確認する
 
-Node.js が入っていれば、プロジェクトのフォルダで次のコマンドを実行できます。
+GitHub Actions と同じ Node.js 20 を使います。
 
 ```sh
 npm ci
 npm run dev
 ```
 
-ターミナルに表示された URL をブラウザで開くと、サイトを確認できます。
-
-公開用ファイルを手元で確認するには、`npm run build` で `dist/` を作り、`npm run preview` を実行します。
+公開用のビルドは `npm run build`、そのプレビューは `npm run preview` です。

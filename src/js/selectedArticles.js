@@ -1,65 +1,79 @@
-const numberWebArticles = [
-  {
-    title: 'パラグアイ戦終盤、鈴木彩艶はなぜゴール前を離れたのか',
-    url: 'https://number.bunshun.jp/articles/-/872885',
-    publishedAt: '2026-12-01T17:00:00+09:00',
-  },
-  {
-    title: '鈴木彩艶のプレーを英国の識者とチームメイトはどう見ているか',
-    url: 'https://number.bunshun.jp/articles/-/872852',
-    publishedAt: '2026-11-30T07:07:00+09:00',
-  },
-  {
-    title: '谷村海那が語る日本代表デビューと横浜FMでの目標',
-    url: 'https://number.bunshun.jp/articles/-/872849',
-    publishedAt: '2026-11-28T17:03:00+09:00',
-  },
-  {
-    title: '写真で振り返る、鎌田大地との対戦前に見せた久保建英のプレー',
-    url: 'https://number.bunshun.jp/articles/-/872853',
-    publishedAt: '2026-11-28T17:00:00+09:00',
-  },
-  {
-    title: 'ブラジル人記者が振り返る森保ジャパンの最終戦',
-    url: 'https://number.bunshun.jp/articles/-/872818',
-    publishedAt: '2026-11-26T06:02:00+09:00',
-  },
-];
-
-const soccerKingArticles = [
-  {
-    title: 'U-17日本代表が韓国に勝利し、W杯の16強へ',
-    url: 'https://www.soccer-king.jp/news/world/wc/20261201/2233736.html',
-    publishedAt: '2026-12-01',
-    category: '日本代表',
-  },
-  {
-    title: 'カイトがベルギー1部ルーヴェンの監督に就任',
-    url: 'https://www.soccer-king.jp/news/world/world_other/20261201/2233709.html',
-    publishedAt: '2026-12-01',
-    category: '海外',
-  },
-  {
-    title: '郷家友太のゴールで神戸がACLEのニューカッスル戦に勝利',
-    url: 'https://www.soccer-king.jp/news/japan/acl/20261201/2233681.html',
-    publishedAt: '2026-12-01',
-    category: '国内',
-  },
-  {
-    title: '清水のGK佐々木智太郎がU-21の試合で恩師・玉田圭司と再会',
-    url: 'https://www.soccer-king.jp/news/japan/jl/20261201/2233616.html',
-    publishedAt: '2026-12-01',
-    category: '国内',
-  },
-  {
-    title: 'モナコがヒートマップで紹介した南野拓実の運動量',
-    url: 'https://www.soccer-king.jp/news/world/fra/20261201/2233541.html',
-    publishedAt: '2026-12-01',
-    category: '海外',
-  },
-];
-
 export const selectedArticles = [
-  ...numberWebArticles.map((article) => ({ ...article, source: 'Number Web', category: 'コラム' })),
-  ...soccerKingArticles.map((article) => ({ ...article, source: 'サッカーキング' })),
+  {
+    group: 'international',
+    source: 'The Guardian',
+    title: 'プレミアリーグ週末レビュー。ユナイテッドの勝利を含む10の論点',
+    url: 'https://www.theguardian.com/football/2026/dec/07/premier-league-10-talking-points-from-the-weekends-action',
+    publishedAt: '2026-12-07',
+  },
+  {
+    group: 'international',
+    source: 'The Guardian',
+    title: 'コヴェントリー戦後、ポチェッティーノが語ったファンとの関係',
+    url: 'https://www.theguardian.com/football/2026/dec/05/pochettino-keen-to-build-bridges-after-manchester-united-win-follows-protest',
+    publishedAt: '2026-12-05',
+  },
+  {
+    group: 'international',
+    source: 'The Independent',
+    title: 'The obvious change Manchester United made to save themselves from hitting rock bottom',
+    url: 'https://www.the-independent.com/sport/football/man-utd-coventry-result-report-premier-league-b3097382.html',
+    publishedAt: '2026-12-05',
+  },
+  {
+    group: 'international',
+    source: 'Sky Sports',
+    title: '1月の移籍市場でユナイテッドが直面する編成の課題',
+    url: 'https://www.skysports.com/football/news/13619591/man-utd-transfer-dilemmas-ahead-of-january-window-that-could-be-decisive-in-bbc-league-relegation-battle',
+    publishedAt: '2026-12-04',
+  },
+  {
+    group: 'international',
+    source: 'Sky Sports',
+    title: 'データで見るユナイテッドの残留争い。コヴェントリー戦前の予測',
+    url: 'https://www.skysports.com/football/news/13619517/will-man-utd-be-relegated-opta-and-sky-sports-supercomputers-rate-probability-of-going-down-before-coventry-clash',
+    publishedAt: '2026-12-04',
+  },
+  {
+    group: 'domestic',
+    source: 'サッカーキング',
+    title: 'ノースロンドン・ダービーは引き分け。アーセナルがセットプレーで同点',
+    url: 'https://www.soccer-king.jp/news/world/eng/20261207/2235343.html',
+    publishedAt: '2026-12-07',
+  },
+  {
+    group: 'domestic',
+    source: 'サッカーキング',
+    title: 'プレミアリーグの裁定文書公開を受け、マンチェスター・シティが声明',
+    url: 'https://www.soccer-king.jp/news/world/eng/20261207/2235408.html',
+    publishedAt: '2026-12-07',
+  },
+  {
+    group: 'domestic',
+    source: 'サッカーキング',
+    title: 'ポチェッティーノ体制初勝利。坂元達裕が出場したコヴェントリー戦を振り返る',
+    url: 'https://www.soccer-king.jp/news/world/eng/20261206/2235148.html',
+    publishedAt: '2026-12-06',
+  },
+  {
+    group: 'domestic',
+    source: 'ゲキサカ',
+    title: 'コヴェントリー戦の出場選手と得点経過',
+    url: 'https://web.gekisaka.jp/news/world/detail/?464656-464656-fl=',
+    publishedAt: '2026-12-06',
+  },
+  {
+    group: 'domestic',
+    source: 'サッカーキング',
+    title: 'ユナイテッドの強化部門に変化。ウィルコックスFDが退任',
+    url: 'https://www.soccer-king.jp/news/world/eng/20261202/2233791.html',
+    publishedAt: '2026-12-02',
+  },
+  {
+    group: 'domestic',
+    source: 'サッカーキング',
+    title: 'ユナイテッドがスペイン代表の若手FWに関心か。冬の移籍報道',
+    url: 'https://www.soccer-king.jp/news/world/eng/20261202/2233986.html',
+    publishedAt: '2026-12-02',
+  },
 ];

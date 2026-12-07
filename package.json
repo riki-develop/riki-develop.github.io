@@ -6,7 +6,7 @@
   "main": "src/js/app.js",
   "scripts": {
     "dev": "vite",
-    "update:content": "node scripts/update-content.mjs",
+    "update:news": "node scripts/update-bbc-news.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
