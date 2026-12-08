@@ -88,26 +88,52 @@ const renderXPosts = () => {
   const grid = document.querySelector('#x-posts');
   const previous = document.querySelector('#x-previous');
   const next = document.querySelector('#x-next');
+  const position = document.querySelector('#x-position');
   const posts = shuffle(selectedXPosts).slice(0, 9);
   grid.innerHTML = posts.map(({ account, id }) => `
     <li class="x-post">
+      <div class="x-post__header">
+        <a class="x-post__link" href="https://x.com/${escapeHtml(account)}/status/${escapeHtml(id)}"
+          target="_blank" rel="noopener noreferrer" aria-label="@${escapeHtml(account)} の投稿をXで見る">
+          @${escapeHtml(account)} <span aria-hidden="true">↗</span>
+        </a>
+        <span class="x-post__swipe">左右にスワイプ</span>
+      </div>
       <div class="x-post__embed"></div>
-      <a class="x-post__link" href="https://x.com/${escapeHtml(account)}/status/${escapeHtml(id)}"
-        target="_blank" rel="noopener noreferrer">@${escapeHtml(account)} の投稿をXで見る</a>
     </li>`).join('');
 
+  const cards = grid.children;
+  const getScrollPosition = () => {
+    const columns = Number(getComputedStyle(grid).getPropertyValue('--x-columns'));
+    const step = cards.length > 1
+      ? cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left
+      : grid.clientWidth;
+    const last = Math.max(0, cards.length - columns);
+    const index = Math.min(last, Math.max(0, Math.round(grid.scrollLeft / (step || 1))));
+    return { columns, index, last, step };
+  };
   const updateControls = () => {
-    const end = grid.scrollWidth - grid.clientWidth;
-    previous.setAttribute('aria-disabled', grid.scrollLeft <= 1);
-    next.setAttribute('aria-disabled', grid.scrollLeft >= end - 1);
+    const { columns, index, last } = getScrollPosition();
+    const start = index + 1;
+    const end = Math.min(index + columns, cards.length);
+    const range = start < end ? `${start}–${end}` : end;
+    const label = `${range} / ${cards.length}`;
+    if (position.textContent !== label) position.textContent = label;
+    previous.setAttribute('aria-disabled', index === 0);
+    next.setAttribute('aria-disabled', index === last);
   };
   const scrollPosts = (direction) => {
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    grid.scrollBy({ left: direction * (grid.clientWidth + gap) });
+    const { columns, index, last, step } = getScrollPosition();
+    const target = Math.min(last, Math.max(0, index + direction * columns));
+    if (target !== index) grid.scrollTo({ left: target * step });
   };
   previous.addEventListener('click', () => scrollPosts(-1));
   next.addEventListener('click', () => scrollPosts(1));
-  grid.addEventListener('scroll', updateControls, { passive: true });
+  let scrollTimer;
+  grid.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(updateControls, 120);
+  }, { passive: true });
   window.addEventListener('resize', updateControls);
   updateControls();
 

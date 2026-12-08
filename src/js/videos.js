@@ -46,7 +46,7 @@ const fetchVideos = async () => {
   }
 };
 
-function makeCard({ id, title, label, canEmbed }) {
+function makeCard({ id, title, label }) {
   const card = document.createElement('article');
   card.className = 'video-card';
   const link = document.createElement('a');
@@ -65,7 +65,7 @@ function makeCard({ id, title, label, canEmbed }) {
   const trackVideoClick = () => trackEvent('video_click', { video_id: id, video_source: label });
   link.addEventListener('click', (event) => {
     trackVideoClick();
-    if (!canEmbed || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const iframe = document.createElement('iframe');
     iframe.title = title;
@@ -83,7 +83,24 @@ function makeCard({ id, title, label, canEmbed }) {
   return card;
 }
 
-player.addEventListener('close', () => frame.replaceChildren());
+const isBackdrop = (event) => {
+  if (event.target !== player) return false;
+  const { left, right, top, bottom } = player.getBoundingClientRect();
+  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+};
+
+let pointerStartedOnBackdrop = false;
+player.addEventListener('pointerdown', (event) => {
+  pointerStartedOnBackdrop = isBackdrop(event);
+});
+player.addEventListener('click', (event) => {
+  if (pointerStartedOnBackdrop && isBackdrop(event)) player.close();
+  pointerStartedOnBackdrop = false;
+});
+player.addEventListener('close', () => {
+  pointerStartedOnBackdrop = false;
+  frame.replaceChildren();
+});
 
 export async function loadVideos() {
   const data = await fetchVideos();
@@ -93,11 +110,11 @@ export async function loadVideos() {
     for (const item of items) {
       if (typeof item?.id === 'string' && videoId.test(item.id)
         && typeof item.title === 'string' && item.title.trim() && !videos.has(item.id)) {
-        videos.set(item.id, { id: item.id, title: item.title, label, canEmbed: true });
+        videos.set(item.id, { id: item.id, title: item.title, label });
       }
     }
     for (const [id, title] of curated) {
-      if (!videos.has(id)) videos.set(id, { id, title, label, canEmbed: false });
+      if (!videos.has(id)) videos.set(id, { id, title, label });
     }
     const cards = Array.from(videos.values()).slice(0, limit).map(makeCard);
     document.querySelector(`#${key}-videos`).replaceChildren(...cards);

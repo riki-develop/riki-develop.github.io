@@ -63,7 +63,7 @@
         <div class="section-heading section-heading--light">
           <div>
             <p class="eyebrow">WATCH</p>
-            <h2 id="videos-title">公式動画</h2>
+            <h2 id="videos-title">動画・ハイライト</h2>
           </div>
         </div>
         <section class="video-group" aria-labelledby="manchester-united-videos-title">
@@ -85,9 +85,13 @@
           </div>
         </section>
         <dialog id="video-player" class="video-player" aria-label="YouTube 動画プレーヤー">
-          <form method="dialog"><button type="submit">閉じる</button></form>
+          <div class="video-player__toolbar">
+            <a id="video-external" target="_blank" rel="noopener noreferrer">YouTube で見る</a>
+            <form method="dialog">
+              <button class="video-player__close" type="submit" aria-label="動画を閉じる" autofocus></button>
+            </form>
+          </div>
           <div id="video-frame"></div>
-          <a id="video-external" target="_blank" rel="noopener noreferrer">YouTube で見る</a>
         </dialog>
       </section>
 
@@ -127,9 +131,10 @@
       <section id="social" class="section section--social" aria-labelledby="social-title">
         <div class="section-heading">
           <h2 id="social-title">Xピックアップ</h2>
-          <div class="x-controls">
-            <button id="x-previous" type="button" aria-controls="x-posts" aria-label="前のX投稿へ" aria-disabled="true">前へ</button>
-            <button id="x-next" type="button" aria-controls="x-posts" aria-label="次のX投稿へ" aria-disabled="true">次へ</button>
+          <div class="x-controls" role="group" aria-label="X投稿の表示切り替え">
+            <button id="x-previous" class="x-controls__arrow" type="button" aria-controls="x-posts" aria-label="前のX投稿へ" aria-disabled="true"></button>
+            <span id="x-position" class="x-controls__position" role="status"></span>
+            <button id="x-next" class="x-controls__arrow x-controls__arrow--next" type="button" aria-controls="x-posts" aria-label="次のX投稿へ" aria-disabled="true"></button>
           </div>
         </div>
         <ul id="x-posts" class="x-posts" tabindex="0" aria-label="X投稿一覧"></ul>
