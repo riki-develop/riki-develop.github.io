@@ -52,6 +52,8 @@ export default defineConfig(({ command, mode }) => {
     plugins: command === 'build' && containerId?.trim() ? [tagManager(containerId.trim())] : [],
     define: { __X_LIST_URL__: JSON.stringify(listId ? `https://x.com/i/lists/${listId}` : '') },
     build: {
+      // Keep the production browser targets used by the Vite 4 build.
+      target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
       outDir: '../dist',
       emptyOutDir: true
     },

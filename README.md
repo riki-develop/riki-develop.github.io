@@ -9,7 +9,7 @@
 | 項目 | 使用技術・構成 |
 | --- | --- |
 | フロントエンド | HTML、SCSS、JavaScript（ES Modules、DOM API、Fetch API） |
-| ビルド | Vite 4.5.14、Dart Sass 1.108.2（`package-lock.json` の解決済みバージョン） |
+| ビルド | Vite 7.3.8、Dart Sass 1.108.2（`package-lock.json` の解決済みバージョン） |
 | 実行環境・依存関係 | Node.js 20（GitHub Actions）、npm、`npm ci` |
 | 公開 | GitHub Actionsでデータを取得してビルドし、`dist/` をGitHub Pagesにデプロイする静的サイト |
 | 外部サービス | YouTube Data API v3、BBC Sport RSS、ゲキサカRSS（有効化時）、X公式ウィジェット |
