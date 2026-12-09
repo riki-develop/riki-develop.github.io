@@ -84,6 +84,15 @@
             <p class="loading-card loading-card--dark">動画を読み込んでいます…</p>
           </div>
         </section>
+        <section class="video-group" aria-labelledby="wowow-soccer-videos-title">
+          <div class="video-group__heading">
+            <h3 id="wowow-soccer-videos-title">WOWOWサッカー公式</h3>
+            <a href="https://www.youtube.com/@wowowsoccer">公式チャンネルを見る</a>
+          </div>
+          <div id="wowow-soccer-videos" class="video-grid" aria-live="polite">
+            <p class="loading-card loading-card--dark">動画を読み込んでいます…</p>
+          </div>
+        </section>
         <dialog id="video-player" class="video-player" aria-label="YouTube 動画プレーヤー">
           <div class="video-player__toolbar">
             <a id="video-external" target="_blank" rel="noopener noreferrer">YouTube で見る</a>
@@ -131,13 +140,17 @@
       <section id="social" class="section section--social" aria-labelledby="social-title">
         <div class="section-heading">
           <h2 id="social-title">Xピックアップ</h2>
-          <div class="x-controls" role="group" aria-label="X投稿の表示切り替え">
-            <button id="x-previous" class="x-controls__arrow" type="button" aria-controls="x-posts" aria-label="前のX投稿へ" aria-disabled="true"></button>
-            <span id="x-position" class="x-controls__position" role="status"></span>
-            <button id="x-next" class="x-controls__arrow x-controls__arrow--next" type="button" aria-controls="x-posts" aria-label="次のX投稿へ" aria-disabled="true"></button>
-          </div>
+          <a id="x-timeline-link" class="x-timeline-link" href="https://x.com/ManUtd" target="_blank" rel="noopener noreferrer">Xで新着を見る <span aria-hidden="true">↗</span></a>
         </div>
-        <ul id="x-posts" class="x-posts" tabindex="0" aria-label="X投稿一覧"></ul>
+        <div id="x-timeline" class="x-timeline">
+          <a class="twitter-timeline" href="https://twitter.com/ManUtd" data-height="520" data-lang="ja"
+            data-dnt="true" target="_blank" rel="noopener noreferrer">マンチェスターU公式のタイムラインをXで開く</a>
+          <a id="x-fallback-post" class="x-fallback-post" href="https://x.com/ManUtd/status/2130419912241779024"
+            target="_blank" rel="noopener noreferrer">
+            <span>@ManUtd · 12/9</span>
+            <strong>ライプツィヒ戦の試合結果を見る <span aria-hidden="true">↗</span></strong>
+          </a>
+        </div>
       </section>
 
       <section class="manifesto">

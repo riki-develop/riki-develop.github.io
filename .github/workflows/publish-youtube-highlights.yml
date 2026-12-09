@@ -33,6 +33,27 @@ jobs:
       - run: npm ci
       - name: Update BBC Sport headlines
         run: npm run update:news
+      - name: Restore domestic news snapshot
+        if: vars.GEKISAKA_RSS_APPROVED == 'true'
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/domestic-news.json
+          key: domestic-news-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: domestic-news-v1-
+      - name: Update domestic news
+        id: domestic-news
+        continue-on-error: true
+        env:
+          GEKISAKA_RSS_APPROVED: ${{ vars.GEKISAKA_RSS_APPROVED }}
+        run: node scripts/update-domestic-news.mjs
+      - name: Save domestic news snapshot
+        if: steps.domestic-news.outputs.refreshed == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/domestic-news.json
+          key: domestic-news-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Search for highlights
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -40,6 +61,7 @@ jobs:
       - run: npm run build
         env:
           GTM_CONTAINER_ID: ${{ vars.GTM_CONTAINER_ID }}
+          X_LIST_URL: ${{ vars.X_LIST_URL }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

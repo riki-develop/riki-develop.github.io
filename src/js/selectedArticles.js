@@ -36,6 +36,27 @@ export const selectedArticles = [
   },
   {
     group: 'domestic',
+    source: 'ゲキサカ',
+    title: 'ライプツィヒ戦で被シュート28本。マンUが抱える守備の課題',
+    url: 'https://web.gekisaka.jp/news/ucl/detail/?464837-464837-fl=',
+    publishedAt: '2026-12-09T14:56:00+09:00',
+  },
+  {
+    group: 'domestic',
+    source: 'サッカーキング',
+    title: 'マウントが先制したマンU、ライプツィヒと1–1で引き分け',
+    url: 'https://www.soccer-king.jp/news/world/cl/20261209/2236005.html',
+    publishedAt: '2026-12-09',
+  },
+  {
+    group: 'domestic',
+    source: 'ゲキサカ',
+    title: '伊藤洋輝が欧州CL初ゴール。バイエルン対スラヴィアなど第6節を振り返る',
+    url: 'https://web.gekisaka.jp/news/ucl/detail/?464827-464827-fl=',
+    publishedAt: '2026-12-09T08:01:00+09:00',
+  },
+  {
+    group: 'domestic',
     source: 'サッカーキング',
     title: 'ノースロンドン・ダービーは引き分け。アーセナルがセットプレーで同点',
     url: 'https://www.soccer-king.jp/news/world/eng/20261207/2235343.html',

@@ -1,6 +1,6 @@
 import '../styles/main.scss';
 import { selectedArticles } from './selectedArticles.js';
-import { selectedXPosts } from './selectedXPosts.js';
+import { loadXTimeline } from './xTimeline.js';
 import { loadVideos } from './videos.js';
 import { trackEvent } from './analytics.js';
 
@@ -49,120 +49,35 @@ const trackArticleClick = (event) => {
   trackEvent('article_click', { article_url: link.href, article_source: link.dataset.articleSource });
 };
 
-const loadBbcArticles = async () => {
+const fetchJson = async (url) => {
   try {
-    const response = await fetch('./data/bbc-news.json', {
+    const response = await fetch(url, {
       cache: 'no-store',
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return;
-    const items = await response.json();
-    if (!Array.isArray(items)) return;
-
-    const feed = items.filter((item) =>
-      typeof item?.title === 'string' && item.title.trim() &&
-      typeof item.url === 'string' && /^https:\/\/www\.bbc\.(?:co\.uk|com)\/sport\/football\//i.test(item.url) &&
-      typeof item.publishedAt === 'string' && Number.isFinite(publishedTime(item.publishedAt)));
-    if (!feed.length) return;
-
-    articles.push(...feed.map((item) => ({ ...item, group: 'international', source: bbcSource })));
-    if (!selectedArticles.some((item) => item.source === bbcSource)) {
-      newsSource.add(new Option(bbcSource, bbcSource), 1);
-    }
-    renderArticles();
+    return response.ok ? await response.json() : null;
   } catch {
-    // Manually selected articles are already displayed.
+    return null;
   }
 };
 
-const shuffle = (items) => {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
+const addFeedArticles = (items, { group, source, articleUrl }) => {
+  if (!Array.isArray(items)) return;
+  const urls = new Set(articles.map((article) => article.url.replace(/=$/, '')));
+  const hasSource = articles.some((article) => article.source === source);
+  const originalCount = articles.length;
+  for (const item of items) {
+    if (typeof item?.title !== 'string' || !item.title.trim() ||
+      typeof item.url !== 'string' || !articleUrl.test(item.url) ||
+      typeof item.publishedAt !== 'string' || !Number.isFinite(publishedTime(item.publishedAt))) continue;
+    const key = item.url.replace(/=$/, '');
+    if (urls.has(key)) continue;
+    urls.add(key);
+    articles.push({ ...item, group, source });
   }
-  return result;
-};
-
-const renderXPosts = () => {
-  const grid = document.querySelector('#x-posts');
-  const previous = document.querySelector('#x-previous');
-  const next = document.querySelector('#x-next');
-  const position = document.querySelector('#x-position');
-  const posts = shuffle(selectedXPosts).slice(0, 9);
-  grid.innerHTML = posts.map(({ account, id }) => `
-    <li class="x-post">
-      <div class="x-post__header">
-        <a class="x-post__link" href="https://x.com/${escapeHtml(account)}/status/${escapeHtml(id)}"
-          target="_blank" rel="noopener noreferrer" aria-label="@${escapeHtml(account)} の投稿をXで見る">
-          @${escapeHtml(account)} <span aria-hidden="true">↗</span>
-        </a>
-        <span class="x-post__swipe">左右にスワイプ</span>
-      </div>
-      <div class="x-post__embed"></div>
-    </li>`).join('');
-
-  const cards = grid.children;
-  const getScrollPosition = () => {
-    const columns = Number(getComputedStyle(grid).getPropertyValue('--x-columns'));
-    const step = cards.length > 1
-      ? cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left
-      : grid.clientWidth;
-    const last = Math.max(0, cards.length - columns);
-    const index = Math.min(last, Math.max(0, Math.round(grid.scrollLeft / (step || 1))));
-    return { columns, index, last, step };
-  };
-  const updateControls = () => {
-    const { columns, index, last } = getScrollPosition();
-    const start = index + 1;
-    const end = Math.min(index + columns, cards.length);
-    const range = start < end ? `${start}–${end}` : end;
-    const label = `${range} / ${cards.length}`;
-    if (position.textContent !== label) position.textContent = label;
-    previous.setAttribute('aria-disabled', index === 0);
-    next.setAttribute('aria-disabled', index === last);
-  };
-  const scrollPosts = (direction) => {
-    const { columns, index, last, step } = getScrollPosition();
-    const target = Math.min(last, Math.max(0, index + direction * columns));
-    if (target !== index) grid.scrollTo({ left: target * step });
-  };
-  previous.addEventListener('click', () => scrollPosts(-1));
-  next.addEventListener('click', () => scrollPosts(1));
-  let scrollTimer;
-  grid.addEventListener('scroll', () => {
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(updateControls, 120);
-  }, { passive: true });
-  window.addEventListener('resize', updateControls);
-  updateControls();
-
-  const loadWidgets = () => {
-    const script = document.createElement('script');
-    script.src = 'https://platform.twitter.com/widgets.js';
-    script.async = true;
-    script.addEventListener('load', () => {
-      const widgets = window.twttr?.widgets;
-      if (!widgets) return;
-      grid.querySelectorAll('.x-post__embed').forEach((container, index) => {
-        widgets.createTweet(posts[index].id, container, { lang: 'ja', dnt: true, conversation: 'none' })
-          .catch(() => { /* The post link remains available. */ });
-      });
-    }, { once: true });
-    document.head.append(script);
-  };
-
-  if (!('IntersectionObserver' in window)) {
-    loadWidgets();
-    return;
-  }
-
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    loadWidgets();
-  }, { rootMargin: '300px' });
-  observer.observe(grid);
+  if (articles.length === originalCount) return;
+  if (!hasSource) newsSource.add(new Option(source, source), 1);
+  renderArticles();
 };
 
 const sources = [...new Set(selectedArticles.map((article) => article.source))];
@@ -177,6 +92,15 @@ latest.addEventListener('click', trackArticleClick);
 latest.addEventListener('auxclick', trackArticleClick);
 
 renderArticles();
-loadBbcArticles();
-renderXPosts();
+fetchJson('./data/bbc-news.json').then((items) => addFeedArticles(items, {
+  group: 'international',
+  source: bbcSource,
+  articleUrl: /^https:\/\/www\.bbc\.(?:co\.uk|com)\/sport\/football\//i,
+}));
+fetchJson('./data/domestic-news.json').then((items) => addFeedArticles(items, {
+  group: 'domestic',
+  source: 'ゲキサカ',
+  articleUrl: /^https:\/\/web\.gekisaka\.jp\/news\//i,
+}));
+loadXTimeline();
 loadVideos();

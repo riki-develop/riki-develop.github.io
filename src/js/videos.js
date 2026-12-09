@@ -29,6 +29,16 @@ const sources = [
       ['Ne-YYlb2faM', 'プレミアリーグ 2020–2025 ベストゴール'],
     ],
   },
+  {
+    key: 'wowow-soccer',
+    label: 'WOWOWサッカー公式',
+    limit: 3,
+    curated: [
+      ['bzs4d6t781c', 'バイエルン vs スラヴィア・プラハ｜CLハイライト'],
+      ['PGusGVE5uDs', 'アンデルレヒト vs リヨン｜ELハイライト'],
+      ['-kIWoOV42Sc', 'バルセロナ vs フェイエノールト｜CLハイライト'],
+    ],
+  },
 ];
 
 const fetchVideos = async () => {

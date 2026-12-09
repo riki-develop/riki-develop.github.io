@@ -42,12 +42,15 @@ function tagManager(containerId) {
 }
 
 export default defineConfig(({ command, mode }) => {
-  const { GTM_CONTAINER_ID: containerId } = loadEnv(mode, process.cwd(), 'GTM_')
+  const { GTM_CONTAINER_ID: containerId, X_LIST_URL: listUrl } = loadEnv(mode, process.cwd(), ['GTM_', 'X_LIST_'])
+  const listId = listUrl?.trim().match(/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/i\/lists\/(\d+)\/?(?:[?#].*)?$/i)?.[1]
+  if (listUrl && !listId) console.warn('X_LIST_URL must be a public X list URL (https://x.com/i/lists/…).')
 
   return {
     root: 'src',
     publicDir: '../public',
     plugins: command === 'build' && containerId?.trim() ? [tagManager(containerId.trim())] : [],
+    define: { __X_LIST_URL__: JSON.stringify(listId ? `https://x.com/i/lists/${listId}` : '') },
     build: {
       outDir: '../dist',
       emptyOutDir: true

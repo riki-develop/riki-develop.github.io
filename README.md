@@ -12,11 +12,18 @@
 
 ## 動画と記事の更新
 
-- **公式動画** — YouTube Data API で動画を取得し、上にマンチェスターU公式の新着を3本、下にプレミアリーグ公式のハイライトを6本表示します。PCは3列、スマホは2列です。取得件数が足りない場合は、事前に選んだ公式動画で補います。
-- **ニュース** — 海外・国内に分けて新しい順に表示します。BBC Sport のマンチェスターU向けRSSから、英語の見出し・公開日・元記事へのリンクを最大4件取得します。GitHub Actions の公開時に自動で更新し、手元では `npm run update:news` で取得できます。手動で選んだ記事は `src/js/selectedArticles.js` に登録します。
-- **Xピックアップ** — `src/js/selectedXPosts.js` に登録した公開投稿から9件をランダムに選びます。PCでは3件ずつ表示し、横スワイプや前後ボタンで移動できます。
+- **動画・ハイライト** — YouTube Data API で、マンチェスターU公式の新着を3本、プレミアリーグ公式のハイライトを6本、WOWOWサッカー公式の新着を3本取得します。PCは3列、スマホは2列です。取得件数が足りない場合は、事前に選んだ公式動画で補います。
+- **ニュース** — 海外・国内に分けて新しい順に表示します。BBC Sport のマンチェスターU向けRSSは公開時に自動で更新します。ゲキサカの自動更新を有効にすると、海外サッカーRSSからマンU関連記事を最大4件取得します。手動で選んだ記事は `src/js/selectedArticles.js` に登録します。
+- **Xピックアップ** — マンチェスターU公式の公開タイムラインをX公式ウィジェットで表示します。投稿はX側で更新されます。埋め込みが表示されない場合は、選定した公式投稿とアカウントへのリンクからXを開けます。
 
 YouTube の自動更新には、GitHub のリポジトリシークレット `YOUTUBE_API_KEY` が必要です。GitHub Actions が `master` への push 時と毎時37分に動画を取得し、`dist/` を GitHub Pages に公開します。
+
+## 国内ニュースの自動更新とXリストの設定
+
+- **ゲキサカ** — 公式RSSの見出しをサイトに掲載できることを配信元に確認したら、GitHubの **Settings → Secrets and variables → Actions → Variables** に `GEKISAKA_RSS_APPROVED` を `true` で登録します。毎時37分ごろの公開時に取得し、媒体名・見出し・公開日・元記事へのリンクを表示します。
+- **X** — 公開リストへ切り替えるには、GitHubの **Settings → Secrets and variables → Actions → Variables** に `X_LIST_URL` として `https://x.com/i/lists/…` を登録し、再公開します。 [X公式のタイムライン埋め込み](https://help.x.com/en/using-x/embed-x-feed)
+
+設定後は **Actions → Publish site with YouTube highlights → Run workflow** から公開できます。国内ニュースの取得が一時的に失敗したときは、前回の取得結果を一定期間使い、その後も手動で登録した記事が表示されます。
 
 ## アクセス計測
 

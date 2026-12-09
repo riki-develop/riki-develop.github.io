@@ -4,6 +4,7 @@ const apiKey = process.env.YOUTUBE_API_KEY?.trim();
 const searches = [
   { source: 'premier-league', query: 'highlights|every goal', channelId: 'UCG5qGWdu8nIRZqJ_GgDwQ-w' },
   { source: 'manchester-united', channelId: 'UC6yW44UGJJBvYTlfC7CRg2Q' },
+  { source: 'wowow-soccer', channelId: 'UCJQj2lbG_3w8UrncJd7JZXw' },
 ];
 
 async function findHighlights({ source, query, channelId }) {

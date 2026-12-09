@@ -10,3 +10,5 @@ node_modules/
 *.swo
 /public/data/youtube-highlights.json
 /public/data/bbc-news.json
+/public/data/domestic-news.json
+/.cache/domestic-news.json
