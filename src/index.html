@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>UNITED FOOTBALL TIMES | マンチェスターUと世界のサッカー</title>
-    <meta name="description" content="マンチェスター・ユナイテッドの公式動画、プレミアリーグのハイライト、国内外の最新ニュースをまとめた非公式ファンサイト。" />
+    <meta name="description" content="マンチェスター・ユナイテッドの試合日程・結果、プレミアリーグ順位表、公式動画、国内外の最新ニュースをまとめた非公式ファンサイト。" />
     <link rel="canonical" href="https://riki-develop.github.io/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:site_name" content="UNITED FOOTBALL TIMES" />
     <meta property="og:title" content="UNITED FOOTBALL TIMES | マンチェスターUと世界のサッカー" />
-    <meta property="og:description" content="マンチェスター・ユナイテッドの公式動画、プレミアリーグのハイライト、国内外の最新ニュースをまとめた非公式ファンサイト。" />
+    <meta property="og:description" content="マンチェスター・ユナイテッドの試合日程・結果、プレミアリーグ順位表、公式動画、国内外の最新ニュースをまとめた非公式ファンサイト。" />
     <meta property="og:url" content="https://riki-develop.github.io/" />
     <meta property="og:image" content="https://riki-develop.github.io/images/united-night.jpg" />
     <meta property="og:image:width" content="1774" />
@@ -34,6 +34,7 @@
         <span>UNITED FOOTBALL TIMES</span>
       </a>
       <nav class="site-nav" aria-label="メインナビゲーション">
+        <a href="#matches">MATCHES</a>
         <a href="#videos">VIDEOS</a>
         <a href="#latest">NEWS</a>
         <a href="#social">X</a>
@@ -57,6 +58,14 @@
         <a href="https://www.laliga.com/" target="_blank" rel="noopener noreferrer">LALIGA</a>
         <a href="https://www.legaseriea.it/" target="_blank" rel="noopener noreferrer">SERIE A</a>
         <a href="https://www.bundesliga.com/" target="_blank" rel="noopener noreferrer">BUNDESLIGA</a>
+      </section>
+
+      <section id="matches" class="match-centre" aria-label="マンチェスターUの試合日程と結果">
+        <div id="match-cards"></div>
+        <div class="match-links">
+          <a href="https://www.manutd.com/en/matches/mens-team/fixtures" target="_blank" rel="noopener noreferrer">マンUの全日程・結果 ↗</a>
+          <a id="table-link" href="https://www.premierleague.com/en/tables/premier-league">プレミアリーグ順位表 ↗</a>
+        </div>
       </section>
 
       <section id="videos" class="section section--videos" aria-labelledby="videos-title">
@@ -152,6 +161,31 @@
           </a>
         </div>
       </section>
+
+      <section id="standings" class="section standings" aria-labelledby="table-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PREMIER LEAGUE <span id="season"></span></p>
+            <h2 id="table-title">プレミアリーグ順位表</h2>
+          </div>
+          <p id="table-date"></p>
+        </div>
+        <div class="table-wrap" role="region" aria-label="プレミアリーグ順位表" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">順位</th><th scope="col">クラブ</th><th scope="col">試合</th>
+                <th scope="col">勝</th><th scope="col">分</th><th scope="col">敗</th>
+                <th scope="col">得失差</th><th scope="col">勝点</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <button id="table-toggle" type="button" aria-expanded="false" aria-controls="table-body">全順位を表示</button>
+      </section>
+
+      <p id="football-credit" class="football-credit" hidden>Football data provided by the <a href="https://www.football-data.org/">Football-Data.org API</a></p>
 
       <section class="manifesto">
         <p class="eyebrow">OUR GAME. OUR STORIES.</p>

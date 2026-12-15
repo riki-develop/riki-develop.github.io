@@ -31,8 +31,28 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Update BBC Sport headlines
+      - run: npm test
+      - name: Update BBC Sport and Guardian headlines
+        env:
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
         run: npm run update:news
+      - name: Restore recent football data
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: public/data/football.json
+          key: football-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: football-v1-
+      - name: Update Manchester United matches and Premier League standings
+        env:
+          FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+        run: npm run update:football
+      - name: Save football data
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: public/data/football.json
+          key: football-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Restore domestic news snapshot
         if: vars.GEKISAKA_RSS_APPROVED == 'true'
         uses: actions/cache/restore@v4

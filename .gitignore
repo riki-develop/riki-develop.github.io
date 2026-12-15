@@ -11,4 +11,6 @@ node_modules/
 /public/data/youtube-highlights.json
 /public/data/bbc-news.json
 /public/data/domestic-news.json
+/public/data/guardian-news.json
+/public/data/football.json
 /.cache/domestic-news.json
