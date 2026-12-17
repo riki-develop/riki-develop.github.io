@@ -96,11 +96,11 @@ function content(path, { football, videos, feeds }, now, listUrl) {
     case '/': return [
       readFileSync('src/home.html', 'utf8'),
       renderMatches(football.matches, now, false),
+      renderStandings(football.standings, now, false),
+      credit,
       renderVideos(videos, now, false),
       renderNews(feeds, now, false),
       renderSocial(football.matches, now, listUrl),
-      renderStandings(football.standings, now, false),
-      credit,
       `<div class="manifesto"><p class="eyebrow">OUR GAME. OUR STORIES.</p>
         <p class="manifesto__copy">ユナイテッドから、<br />世界のフットボールへ。</p></div>`,
     ].join('\n');
