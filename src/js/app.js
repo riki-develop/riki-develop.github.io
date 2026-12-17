@@ -1,92 +1,104 @@
 import '../styles/main.scss';
-import { selectedArticles } from './selectedArticles.js';
 import { loadXTimeline } from './xTimeline.js';
 import { loadVideos } from './videos.js';
 import { trackEvent } from './analytics.js';
-import { escapeHtml, fetchJson } from './common.js';
-import { day, mergeNews } from './news.js';
-import { loadFootball } from './matchCentre.js';
+import { day } from './news.js';
 
-const newsSource = document.querySelector('#news-source');
-const newsOrder = document.querySelector('#news-order');
-const articleDate = new Intl.DateTimeFormat('ja-JP', {
-  timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
-});
-const feeds = {};
-let articles = [];
-
-function newsCard({ source, title, time, url, guardian }) {
-  const fresh = Date.now() - time < day ? '<b class="news-new">NEW</b>' : '';
-  const author = guardian && [guardian.byline, guardian.copyright].filter(Boolean).map(escapeHtml).join(' · ');
-  return `<article class="news-card">
-    <a href="${escapeHtml(url)}" data-article-source="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">
-      <p class="news-card__meta"><span>${escapeHtml(source)}${fresh}</span>
-        <time datetime="${new Date(time).toISOString()}">${articleDate.format(time)}</time></p>
-      <h4${source === 'BBC Sport' || guardian ? ' lang="en"' : ''}>${escapeHtml(title)}</h4>
-      ${author ? `<small lang="en">${author}</small>` : ''}
-    </a>
-    ${guardian ? `<a class="guardian-credit" href="https://www.theguardian.com/" lang="en">
-      <img loading="lazy" src="https://static.guim.co.uk/sys-images/Guardian/Pix/pictures/2010/03/01/poweredbyguardianBLACK.png" alt="Powered by The Guardian" />
-    </a>` : ''}
-  </article>`;
+function enableNews(latest) {
+  const source = latest.querySelector('#news-source');
+  const order = latest.querySelector('#news-order');
+  const groups = [...latest.querySelectorAll('.news-grid')].map(grid => ({
+    grid, cards: [...grid.querySelectorAll('.news-card')],
+  }));
+  function filter() {
+    const now = Date.now();
+    const sources = new Set();
+    let expires = Infinity;
+    for (const { grid, cards } of groups) {
+      const recent = [];
+      const older = [];
+      for (const card of cards) {
+        const end = Number(card.dataset.expires || Infinity);
+        if (now >= end) continue;
+        expires = Math.min(expires, end);
+        const published = Number(card.dataset.time);
+        if (now - published >= day) card.querySelector('.news-new')?.remove();
+        const publisher = card.querySelector('[data-article-source]').dataset.articleSource;
+        sources.add(publisher);
+        if (source.value && publisher !== source.value) continue;
+        (now - published >= 7 * day ? older : recent).push(card);
+      }
+      if (order.value === 'oldest') {
+        recent.reverse();
+        older.reverse();
+      }
+      grid.parentElement.hidden = Boolean(source.value && !recent.length && !older.length);
+      grid.querySelector('.news-recent').replaceChildren(...recent);
+      grid.querySelector('.news-empty').hidden = Boolean(recent.length);
+      const archive = grid.querySelector('details');
+      archive.hidden = !older.length;
+      if (!recent.length) archive.open = true;
+      archive.querySelector('summary').textContent = '過去のピックアップ（' + older.length + '件）';
+      grid.querySelector('.news-older').replaceChildren(...older);
+    }
+    const previous = source.value;
+    source.replaceChildren(new Option('すべての媒体', ''), ...[...sources].sort((a,b) => a.localeCompare(b,'ja')).map(s => new Option(s, s)));
+    if (sources.has(previous)) source.value = previous;
+    else if (previous) return filter();
+    clearTimeout(timer);
+    if (Number.isFinite(expires)) timer = setTimeout(filter, expires - now);
+  }
+  let timer;
+  source.addEventListener('change', filter);
+  order.addEventListener('change', filter);
+  filter();
+  latest.querySelector('.news-controls').hidden = false;
+  function track(event) {
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    const link = event.target.closest('a[data-article-source]');
+    if (link) trackEvent('article_click', { article_url: link.href, article_source: link.dataset.articleSource });
+  }
+  latest.addEventListener('click', track);
+  latest.addEventListener('auxclick', track);
 }
 
-function renderArticles() {
-  for (const group of ['international', 'domestic']) {
-    const grid = document.querySelector('#news-' + group);
-    const visible = articles.filter(a => a.group === group && (!newsSource.value || a.source === newsSource.value));
-    grid.parentElement.hidden = Boolean(newsSource.value && !visible.length);
-    if (newsOrder.value === 'oldest') visible.reverse();
-    const recent = visible.filter(a => !a.archive);
-    const older = visible.filter(a => a.archive);
-    const open = grid.querySelector('details')?.open || !recent.length;
-    grid.innerHTML = recent.map(newsCard).join('') ||
-      '<p class="news-empty">過去7日間の該当記事はありません。</p>';
-    if (older.length) {
-      grid.insertAdjacentHTML('beforeend', `<details class="news-archive" ${open ? 'open' : ''}>
-        <summary>過去のピックアップ（${older.length}件）</summary>${older.map(newsCard).join('')}
-      </details>`);
+function enableFootball() {
+  for (const block of document.querySelectorAll('#matches [data-expires], #standings [data-expires]')) {
+    if (Date.now() >= Number(block.dataset.expires)) {
+      block.nextElementSibling.hidden = false;
+      block.remove();
     }
   }
-}
-
-function refreshArticles() {
-  articles = mergeNews(selectedArticles, feeds);
-  const sources = [...new Set(articles.map(a => a.source))].sort((a, b) => a.localeCompare(b, 'ja'));
-  const previous = newsSource.value;
-  newsSource.replaceChildren(new Option('すべての媒体', ''), ...sources.map(s => new Option(s, s)));
-  if (sources.includes(previous)) newsSource.value = previous;
-  renderArticles();
-}
-
-const trackArticleClick = (event) => {
-  if (event.type === 'auxclick' && event.button !== 1) return;
-  const link = event.target.closest('a[data-article-source]');
-  if (!link) return;
-  trackEvent('article_click', { article_url: link.href, article_source: link.dataset.articleSource });
-};
-
-newsSource.addEventListener('change', renderArticles);
-newsOrder.addEventListener('change', renderArticles);
-const latest = document.querySelector('#latest');
-latest.addEventListener('click', trackArticleClick);
-latest.addEventListener('auxclick', trackArticleClick);
-
-refreshArticles();
-for (const name of ['bbc', 'guardian', 'domestic']) {
-  fetchJson('./data/' + name + '-news.json').then(data => {
-    if (!data) return;
-    feeds[name] = data;
-    if (name === 'guardian') {
-      const ttl = Date.parse(data.fetchedAt) + day - Date.now();
-      if (ttl > 0 && ttl <= day) setTimeout(() => {
-        delete feeds.guardian;
-        refreshArticles();
-      }, ttl);
+  for (const fixture of document.querySelectorAll('[data-kickoff]')) {
+    if (Number(fixture.dataset.kickoff) > Date.now()) continue;
+    const group = fixture.closest('.match-group');
+    fixture.remove();
+    const details = group.querySelector('details');
+    if (!group.querySelector('.fixture')) group.remove();
+    else if (details) {
+      details.before(details.querySelector('.fixture'));
+      const count = details.querySelectorAll('.fixture').length;
+      if (!count) details.remove();
+      else details.querySelector('summary').textContent = '試合日程をもっと見る（あと' + count + '件）';
     }
-    refreshArticles();
-  });
+  }
+  const button = document.querySelector('#table-toggle');
+  const extra = document.querySelectorAll('#table-body [data-extra]');
+  if (!button || !extra.length) return;
+  const label = button.textContent;
+  function expand(all) {
+    for (const row of extra) row.hidden = !all;
+    for (const gap of document.querySelectorAll('.table-gap')) gap.hidden = all;
+    button.setAttribute('aria-expanded', String(all));
+    button.textContent = all ? '表示を戻す' : label;
+  }
+  expand(false);
+  button.hidden = false;
+  button.addEventListener('click', () => expand(button.getAttribute('aria-expanded') !== 'true'));
 }
-loadFootball();
-loadXTimeline();
+
+const latest = document.querySelector('#latest');
+if (latest) enableNews(latest);
+enableFootball();
 loadVideos();
+if (document.querySelector('#x-timeline')) loadXTimeline();

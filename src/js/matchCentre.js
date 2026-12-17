@@ -1,4 +1,4 @@
-import { escapeHtml, fetchJson } from './common.js';
+import { escapeHtml } from './common.js';
 import { isFresh, selectMatches, unitedId } from './football.js';
 
 const format = options => new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', ...options });
@@ -13,8 +13,8 @@ function matchRow(match) {
   const kickoff = new Date(match.utcDate);
   const time = status === 'SCHEDULED' ? '時刻未定' : clock.format(kickoff);
   const middle = score ? score.home + ' – ' + score.away : time;
-  return `<div class="fixture">
-    <p>${date.format(kickoff)} <span>／</span> ${escapeHtml(competition)}</p>
+  return `<div class="fixture"${score ? '' : ` data-kickoff="${kickoff.getTime()}"`}>
+    <p><time datetime="${kickoff.toISOString()}">${date.format(kickoff)}</time> <span>／</span> ${escapeHtml(competition)}</p>
     <div class="fixture__teams">
       <span>${name(home)}</span><strong${status === 'SCHEDULED' ? ' class="time-tbd"' : ''}>${escapeHtml(middle)}</strong><span>${name(away)}</span>
     </div>
@@ -22,66 +22,86 @@ function matchRow(match) {
   </div>`;
 }
 
-function matchGroup(label, heading, games) {
+const expiry = part => Date.parse(part.fetchedAt) + 86400000;
+export const credit = '<p id="football-credit" class="football-credit">Football data provided by the <a href="https://www.football-data.org/">Football-Data.org API</a></p>';
+
+function matchGroup(label, heading, games, full) {
   if (!games.length) return '';
+  const more = games.slice(1).map(matchRow).join('');
   return `<section class="match-group">
     <h2><span>${label}</span>${heading}</h2>
     ${matchRow(games[0])}
-    ${games.length > 1 ? `<details>
-      <summary>${heading}をもっと見る（あと${games.length - 1}件）</summary>
-      ${games.slice(1).map(matchRow).join('')}
-    </details>` : ''}
+    ${full || !more ? more : `<details>
+      <summary>${heading}をもっと見る（あと${games.length - 1}件）</summary>${more}
+    </details>`}
   </section>`;
 }
 
-function showMatches(part, now) {
-  if (!isFresh(part, now) || !Array.isArray(part.data)) return;
-  const { upcoming, finished } = selectMatches(part.data, now);
-  if (!upcoming.length && !finished.length) return;
-  document.querySelector('#match-cards').innerHTML = `<div class="match-grid">
-    ${matchGroup('NEXT MATCH', '試合日程', upcoming)}
-    ${matchGroup('LAST RESULT', '試合結果', finished)}
-  </div><p class="match-date">左がホームチーム ・ ${updated(part)}</p>`;
-  document.querySelector('#football-credit').hidden = false;
+export function renderMatches(part, now, full) {
+  const games = isFresh(part, now) && Array.isArray(part.data) ? part.data : [];
+  const { upcoming, finished } = selectMatches(games, now, full ? games.length : 5);
+  const available = upcoming.length || finished.length;
+  return `<section class="match-centre" id="matches" aria-label="マンチェスターUの試合日程と結果">
+    ${available ? `<div id="match-cards" data-expires="${expiry(part)}">
+      <div class="match-grid">
+        ${matchGroup(full ? 'FIXTURES' : 'NEXT MATCH', '試合日程', upcoming, full)}
+        ${matchGroup(full ? 'RESULTS' : 'LAST RESULT', '試合結果', finished, full)}
+      </div>
+      <p class="match-date">左がホームチーム ・ ${updated(part)}</p>
+    </div>` : ''}
+    <p class="unavailable"${available ? ' hidden' : ''}>最新の試合日程と結果はマンU公式サイトでご確認ください。</p>
+    <div class="match-links">
+      ${full ? '' : '<a href="/matches/">試合日程・結果一覧 →</a>'}
+      <a href="/standings/">プレミアリーグ順位表 →</a>
+      <a href="https://www.manutd.com/en/matches/mens-team/fixtures" target="_blank" rel="noopener noreferrer">マンU公式の日程 ↗</a>
+    </div>
+  </section>`;
 }
 
-function showStandings(part, now) {
-  const rows = part?.data?.rows;
-  if (!isFresh(part, now) || !Array.isArray(rows) || !rows.length) return;
-  const body = document.querySelector('#table-body');
-  const toggle = document.querySelector('#table-toggle');
+function tableRows(rows, full) {
   const united = rows.find(row => row.id === unitedId);
   const compact = rows.filter(row => row.position <= 5 || (united && Math.abs(row.position - united.position) <= 1));
-  function render(all) {
-    const visible = all ? rows : compact;
-    body.innerHTML = visible.map((row, index) => {
-      const gap = index && row.position !== visible[index - 1].position + 1;
-      const stats = [row.playedGames, row.won, row.draw, row.lost,
-        row.goalDifference > 0 ? '+' + row.goalDifference : row.goalDifference, row.points];
-      return `${gap ? '<tr class="table-gap"><td colspan="8">…</td></tr>' : ''}
-        <tr${row.id === unitedId ? ' class="united-row"' : ''}>
-          <td>${escapeHtml(row.position)}</td><th scope="row">${name(row)}</th>
-          ${stats.map(value => '<td>' + escapeHtml(value) + '</td>').join('')}
-        </tr>`;
-    }).join('');
-    toggle.setAttribute('aria-expanded', String(all));
-    toggle.textContent = all ? '表示を戻す' : '全' + rows.length + 'クラブを表示';
-  }
-  render(false);
-  toggle.hidden = compact.length === rows.length;
-  toggle.onclick = () => render(toggle.getAttribute('aria-expanded') !== 'true');
-  document.querySelector('#season').textContent = part.data.season || '';
-  document.querySelector('#table-date').textContent = updated(part);
-  document.querySelector('#standings').hidden = false;
-  const link = document.querySelector('#table-link');
-  link.href = '#standings';
-  link.textContent = 'プレミアリーグ順位表 ↓';
-  document.querySelector('#football-credit').hidden = false;
+  let previous = 0;
+  return rows.map(row => {
+    const extra = !full && !compact.includes(row);
+    const gap = !extra && row.position > previous + 1;
+    if (!extra) previous = row.position;
+    const stats = [row.playedGames, row.won, row.draw, row.lost,
+      row.goalDifference > 0 ? '+' + row.goalDifference : row.goalDifference, row.points];
+    return `${gap ? '<tr class="table-gap" hidden><td colspan="8">…</td></tr>' : ''}
+      <tr${extra ? ' data-extra' : ''}${row.id === unitedId ? ' class="united-row"' : ''}>
+        <td>${escapeHtml(row.position)}</td><th scope="row">${name(row)}</th>
+        ${stats.map(value => '<td>' + escapeHtml(value) + '</td>').join('')}
+      </tr>`;
+  }).join('');
 }
 
-export async function loadFootball() {
-  const snapshot = await fetchJson('./data/football.json');
-  const now = Date.now();
-  showMatches(snapshot?.matches, now);
-  showStandings(snapshot?.standings, now);
+export function renderStandings(part, now, full) {
+  const rows = part?.data?.rows;
+  const available = isFresh(part, now) && Array.isArray(rows) && rows.length;
+  const united = available && rows.find(row => row.id === unitedId);
+  return `<section id="standings" class="section standings" aria-label="プレミアリーグ順位表">
+    ${available ? `<div data-expires="${expiry(part)}">
+      <div class="section-heading">
+        <div><p class="eyebrow">PREMIER LEAGUE ${escapeHtml(part.data.season || '')}</p>
+        ${full ? '' : '<h2 id="table-title">プレミアリーグ順位表</h2>'}</div>
+        <p id="table-date">${updated(part)}</p>
+      </div>
+      ${full && united ? `<p class="club-form">
+        <span>マンチェスターU <strong>${escapeHtml(united.position)}位</strong></span>
+        <span>勝点 ${escapeHtml(united.points)}</span>
+        <span>${escapeHtml(united.won)}勝 ${escapeHtml(united.draw)}分 ${escapeHtml(united.lost)}敗</span>
+      </p>` : ''}
+      <div class="table-wrap" role="region" aria-label="プレミアリーグ順位表" tabindex="0">
+        <table>
+          <caption class="sr-only">プレミアリーグ ${escapeHtml(part.data.season || '')} 総合順位</caption>
+          <thead><tr>${['順位','クラブ','試合','勝','分','敗','得失差','勝点'].map(col => `<th scope="col">${col}</th>`).join('')}</tr></thead>
+          <tbody id="table-body">${tableRows(rows, full)}</tbody>
+        </table>
+      </div>
+      ${full ? '' : `<button id="table-toggle" type="button" hidden aria-expanded="false" aria-controls="table-body">全${rows.length}クラブを表示</button>`}
+    </div>` : ''}
+    <p class="unavailable"${available ? ' hidden' : ''}>最新順位は<a href="https://www.premierleague.com/en/tables/premier-league">プレミアリーグ公式サイト ↗</a>でご確認ください。</p>
+    <div class="match-links">${full ? '<a href="/matches/">マンUの試合日程・結果 →</a>' : '<a href="/standings/">順位表の詳細へ →</a>'}</div>
+  </section>`;
 }

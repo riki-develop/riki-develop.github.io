@@ -1,4 +1,48 @@
 import { defineConfig, loadEnv } from 'vite'
+import { pages, readData, renderPage, sitemap } from './scripts/site.mjs'
+
+function staticPages(listUrl) {
+  return {
+    name: 'football-pages',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = req.url.split('?')[0]
+        if (path === '/sitemap.xml') {
+          res.setHeader('Content-Type', 'application/xml')
+          return res.end(sitemap())
+        }
+        if (pages.some(page => page.path === path || page.path + 'index.html' === path)) {
+          req.url = '/index.html'
+        }
+        next()
+      })
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.server) return
+        const path = (ctx.originalUrl || ctx.path).split('?')[0].replace(/index\.html$/, '')
+        const page = pages.find(item => item.path === path)
+        if (page) return renderPage(html, page, readData(), Date.now(), listUrl)
+      },
+    },
+    // Reuse the shell after Vite has inserted hashed assets and the optional GTM tags.
+    generateBundle: {
+      order: 'post',
+      handler(_, bundle) {
+        const template = bundle['index.html'].source
+        const data = readData()
+        const now = Date.now()
+        for (const page of pages) {
+          const source = renderPage(template, page, data, now, listUrl)
+          if (page.path === '/') bundle['index.html'].source = source
+          else this.emitFile({ type: 'asset', fileName: page.path.slice(1) + 'index.html', source })
+        }
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() })
+      },
+    },
+  }
+}
 
 function tagManager(containerId) {
   if (!/^GTM-[A-Z0-9]+$/.test(containerId)) {
@@ -49,8 +93,11 @@ export default defineConfig(({ command, mode }) => {
   return {
     root: 'src',
     publicDir: '../public',
-    plugins: command === 'build' && containerId?.trim() ? [tagManager(containerId.trim())] : [],
-    define: { __X_LIST_URL__: JSON.stringify(listId ? `https://x.com/i/lists/${listId}` : '') },
+    appType: 'mpa',
+    plugins: [
+      staticPages(listId ? `https://x.com/i/lists/${listId}` : ''),
+      command === 'build' && containerId?.trim() && tagManager(containerId.trim()),
+    ],
     build: {
       // Keep the production browser targets used by the Vite 4 build.
       target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],

@@ -1,5 +1,26 @@
 export const selectedArticles = [
   {
+    group: 'domestic',
+    source: 'サッカーキング',
+    title: '冬の補強資金をどう確保するか。ザークツィーとヘブンの移籍報道',
+    url: 'https://www.soccer-king.jp/news/world/eng/20261216/2238985.html',
+    publishedAt: '2026-12-16',
+  },
+  {
+    group: 'domestic',
+    source: 'ゲキサカ',
+    title: 'パレス戦後、ポチェッティーノ監督が語ったプレミア残留への見通し',
+    url: 'https://web.gekisaka.jp/news/world/detail/?465250-465250-fl=',
+    publishedAt: '2026-12-14T22:19:00+09:00',
+  },
+  {
+    group: 'domestic',
+    source: 'ゲキサカ',
+    title: 'マテタの2得点にマンUはどう応じたか。クリスタル・パレス戦の経過',
+    url: 'https://web.gekisaka.jp/news/soccer/detail/?465203-465203-fl=',
+    publishedAt: '2026-12-14T14:24:00+09:00',
+  },
+  {
     group: 'international',
     source: 'The Guardian',
     title: 'プレミアリーグ週末レビュー。ユナイテッドの勝利を含む10の論点',

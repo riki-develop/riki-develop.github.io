@@ -21,6 +21,7 @@ const timestamp = value => Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value 
 
 export function mergeNews(picks, feeds, now = Date.now()) {
   const candidates = [];
+  const fetched = Date.parse(feeds.guardian?.fetchedAt);
   function collect(items, source) {
     if (!Array.isArray(items)) return;
     for (const item of items) {
@@ -37,6 +38,8 @@ export function mergeNews(picks, feeds, now = Date.now()) {
         if (age >= (source === 'ゲキサカ' ? 3 : 7) * day) continue;
       }
       candidates.push({
+        expires: source === 'The Guardian' ? Math.min(fetched + day, time + 7 * day)
+          : source ? time + (source === 'ゲキサカ' ? 3 : 7) * day : null,
         title: item.title.trim(), url: link.href, time, archive: age >= 7 * day,
         group: source ? publishers[source].group : item.group,
         source: source || item.source,
@@ -47,7 +50,6 @@ export function mergeNews(picks, feeds, now = Date.now()) {
   collect(picks);
   collect(feeds.bbc, 'BBC Sport');
   collect(feeds.domestic, 'ゲキサカ');
-  const fetched = Date.parse(feeds.guardian?.fetchedAt);
   if (fetched <= now && now - fetched < day) collect(feeds.guardian.articles, 'The Guardian');
 
   // Keep the editorial link when it covers the same story as a feed entry.

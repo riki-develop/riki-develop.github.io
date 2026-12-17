@@ -5,7 +5,7 @@ export const isFresh = (part, now) => {
   return time <= now && now - time < day;
 };
 
-export function selectMatches(matches, now) {
+export function selectMatches(matches, now, limit = 5) {
   const finished = [];
   const upcoming = [];
   for (const match of matches) {
@@ -15,7 +15,7 @@ export function selectMatches(matches, now) {
   }
   const byDate = (a, b) => Date.parse(a.utcDate) - Date.parse(b.utcDate);
   return {
-    finished: finished.sort(byDate).reverse().slice(0, 5),
-    upcoming: upcoming.sort(byDate).slice(0, 5),
+    finished: finished.sort(byDate).reverse().slice(0, limit),
+    upcoming: upcoming.sort(byDate).slice(0, limit),
   };
 }

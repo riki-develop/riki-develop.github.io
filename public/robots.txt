@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://riki-develop.github.io/sitemap.xml
