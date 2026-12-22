@@ -118,6 +118,26 @@ h1 em { color: #ff6a54; font-style: italic; }
 .video-group__heading { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; margin-bottom: 18px; }
 .video-group__heading :is(h2,h3) { font-size: clamp(1.05rem, 2.2vw, 1.5rem); margin: 0; }
 .video-group__heading a { color: #e4dfdc; font-size: .8rem; text-decoration: underline; }
+.video-tabs:not([hidden]) {
+  display: flex;
+  border-bottom: 1px solid rgba($white, .22);
+  margin: -6px 0 20px;
+  button {
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    color: #c9c2c0;
+    cursor: pointer;
+    font-size: clamp(.78rem, 3.6vw, .95rem);
+    font-weight: 700;
+    min-height: 46px;
+    padding: 0 20px;
+    &:hover, &[aria-selected="true"] { color: $white; }
+    &[aria-selected="true"] { border-color: #ff654f; }
+    &:focus-visible { outline: 2px solid $white; outline-offset: 2px; }
+    @media (max-width: 540px) { flex: 1; padding: 0 2px; }
+  }
+}
 .video-grid { display: grid; gap: 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .video-card > a { display: block; }
 .video-card :is(a:hover, a:focus-visible) .video-title { text-decoration: underline; }

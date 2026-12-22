@@ -1,5 +1,35 @@
 import { trackEvent } from './analytics.js';
 
+function enableHighlightTabs(list) {
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const more = list.parentElement.querySelector('[data-highlight-link]');
+  function select(index) {
+    tabs.forEach((tab, i) => {
+      const selected = i === index;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+    });
+    more.hash = tabs[index].id.replace(/-tab$/, '');
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i));
+    tab.addEventListener('keydown', event => {
+      const next = {
+        ArrowLeft: (i + tabs.length - 1) % tabs.length,
+        ArrowRight: (i + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next);
+      tabs[next].focus();
+    });
+  });
+  list.hidden = false;
+}
+
 function bindVideo(link, player, frame, external) {
   const { videoId: id, videoSource: label } = link.dataset;
   const title = link.querySelector('.video-title').textContent;
@@ -25,6 +55,8 @@ function bindVideo(link, player, frame, external) {
 export function loadVideos() {
   const player = document.querySelector('#video-player');
   if (!player) return;
+  const tabs = document.querySelector('.video-tabs');
+  if (tabs) enableHighlightTabs(tabs);
   const frame = document.querySelector('#video-frame');
   const external = document.querySelector('#video-external');
   for (const fallback of player.parentElement.querySelectorAll('template[data-expiry]')) {

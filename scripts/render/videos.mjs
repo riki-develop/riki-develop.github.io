@@ -18,9 +18,26 @@ const sources = [
     ],
   },
   {
+    key: 'u-next',
+    tab: 'U-NEXT（日本語）',
+    heading: 'U-NEXT フットボール｜プレミアリーグ',
+    url: 'https://www.youtube.com/channel/UCMjvvElkdLRTgcTKklAUkSw',
+    label: 'U-NEXT フットボール',
+    limit: 6,
+    curated: [
+      ['WEMclzYUDJs', 'ハル vs トッテナム｜第15節 ハイライト'],
+      ['ke7VfSchYDw', 'チェルシー vs リヴァプール｜第14節 ハイライト'],
+      ['mDZqGQUGlr8', 'ブレントフォード vs マンチェスター・シティ｜第14節 ハイライト'],
+      ['DNV_tQSSS_8', 'ニューカッスル vs ユナイテッド｜第13節 ハイライト'],
+      ['1bSmoy0Rhqs', 'ブレントフォード vs アーセナル｜第13節 ハイライト'],
+      ['ZqIyvwPelUk', 'ユナイテッド vs イプスウィッチ｜第2節 ハイライト'],
+    ],
+  },
+  {
     key: 'premier-league',
-    heading: 'プレミアリーグ ハイライト',
-    url: 'https://www.youtube.com/results?search_query=premier+league+highlights',
+    tab: 'PL公式（英語）',
+    heading: 'プレミアリーグ公式 ハイライト',
+    url: 'https://www.youtube.com/channel/UCG5qGWdu8nIRZqJ_GgDwQ-w',
     label: 'プレミアリーグ公式',
     limit: 6,
     curated: [
@@ -71,8 +88,8 @@ export function renderVideos(snapshot, now, full) {
   const fetched = Date.parse(snapshot?.refreshedAt);
   const valid = fetched <= now && now - fetched < 2 * day;
   const level = full ? 2 : 3;
-  const groups = sources.map(source => {
-    const { key, label, heading, url, limit, curated } = source;
+  function grid(source) {
+    const { key, limit, curated } = source;
     const items = valid && snapshot.videos?.[key];
     const videos = new Map();
     for (const item of Array.isArray(items) ? items : []) {
@@ -86,17 +103,41 @@ export function renderVideos(snapshot, now, full) {
       for (const [id, title] of curated) if (!videos.has(id)) videos.set(id, title);
     }
     const visible = [...videos].slice(0, full ? 12 : limit);
+    return `<div id="${key}-videos" class="video-grid">${cards(visible, source, level + 1)}</div>
+      ${fallback}`;
+  }
+
+  function group(source) {
+    const { key, label, heading, url } = source;
     return `<section class="video-group" id="${key}" aria-labelledby="${key}-videos-title">
       <div class="video-group__heading">
         <h${level} id="${key}-videos-title">${heading || label}</h${level}>
-        <a href="${url}" target="_blank" rel="noopener noreferrer">${heading ? 'ハイライトをもっと探す' : '公式チャンネルを見る'} ↗</a>
+        <a href="${url}" target="_blank" rel="noopener noreferrer">公式チャンネルを見る ↗</a>
       </div>
-      <div id="${key}-videos" class="video-grid">${cards(visible, source, level + 1)}</div>
-      ${fallback}
+      ${grid(source)}
+    </section>`;
+  }
+
+  const targets = sources.filter(source => source.tab);
+  const groups = sources.map(source => {
+    if (full || !source.tab) return group(source);
+    if (source !== targets[0]) return '';
+    return `<section class="video-group" id="premier-league" aria-labelledby="premier-league-videos-title">
+      <div class="video-group__heading">
+        <h3 id="premier-league-videos-title">プレミアリーグ ハイライト</h3>
+        <a data-highlight-link href="/videos/#${source.key}">ハイライト一覧へ →</a>
+      </div>
+      <div class="video-tabs" role="tablist" aria-label="プレミアリーグの配信元" hidden>
+        ${targets.map(({ key, tab }, i) => `<button type="button" role="tab" id="${key}-tab" aria-controls="${key}-panel" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${tab}</button>`).join('')}
+      </div>
+      ${targets.map((target, i) => `<div role="tabpanel" id="${target.key}-panel" aria-labelledby="${target.key}-tab"${i ? ' hidden' : ''}>
+        ${grid(target)}
+      </div>`).join('')}
+      <noscript><a href="/videos/#premier-league">プレミアリーグ公式（英語）の動画を見る →</a></noscript>
     </section>`;
   });
   return `<section id="videos" class="section section--videos" aria-label="動画・ハイライト">
-    ${full ? `<nav class="jump-links" aria-label="チャンネル">${sources.map(s => `<a href="#${s.key}">${s.heading || s.label}</a>`).join('')}</nav>` :
+    ${full ? `<nav class="jump-links" aria-label="チャンネル">${sources.map(s => `<a href="#${s.key}">${s.label}</a>`).join('')}</nav>` :
       '<div class="section-heading section-heading--light"><div><p class="eyebrow">WATCH</p><h2 id="videos-title">動画・ハイライト</h2></div><a class="more-link" href="/videos/">動画一覧へ →</a></div>'}
     ${groups.join('\n')}
     ${dialog}
