@@ -16,7 +16,7 @@ export const selectedArticles = [
   {
     group: 'domestic',
     source: 'ゲキサカ',
-    title: 'マテタの2得点にマンUはどう応じたか。クリスタル・パレス戦の経過',
+    title: 'マテタの2得点にユナイテッドはどう応じたか。クリスタル・パレス戦の経過',
     url: 'https://web.gekisaka.jp/news/soccer/detail/?465203-465203-fl=',
     publishedAt: '2026-12-14T14:24:00+09:00',
   },
@@ -58,14 +58,14 @@ export const selectedArticles = [
   {
     group: 'domestic',
     source: 'ゲキサカ',
-    title: 'ライプツィヒ戦で被シュート28本。マンUが抱える守備の課題',
+    title: 'ライプツィヒ戦で被シュート28本。ユナイテッドが抱える守備の課題',
     url: 'https://web.gekisaka.jp/news/ucl/detail/?464837-464837-fl=',
     publishedAt: '2026-12-09T14:56:00+09:00',
   },
   {
     group: 'domestic',
     source: 'サッカーキング',
-    title: 'マウントが先制したマンU、ライプツィヒと1–1で引き分け',
+    title: 'マウントが先制したユナイテッド、ライプツィヒと1–1で引き分け',
     url: 'https://www.soccer-king.jp/news/world/cl/20261209/2236005.html',
     publishedAt: '2026-12-09',
   },

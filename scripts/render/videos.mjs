@@ -7,12 +7,14 @@ const sources = [
   {
     key: 'manchester-united',
     url: 'https://www.youtube.com/channel/UC6yW44UGJJBvYTlfC7CRg2Q',
-    label: 'マンチェスターU公式',
+    label: 'ユナイテッド公式',
+    // GA4 の video_source は過去の集計と同じ値を使う。
+    analyticsLabel: 'マンチェスターU公式',
     limit: 3,
     curated: [
-      ['0Qy_G8K1xbM', 'マンチェスターU vs コヴェントリー｜試合ハイライト'],
-      ['ktIYwUO4hzg', 'ウルヴス vs マンチェスターU｜試合ハイライト'],
-      ['6yRcbNZcKgg', 'マンチェスターU｜2025/26 プレミアリーグ全試合'],
+      ['0Qy_G8K1xbM', 'ユナイテッド vs コヴェントリー｜試合ハイライト'],
+      ['ktIYwUO4hzg', 'ウルヴス vs ユナイテッド｜試合ハイライト'],
+      ['6yRcbNZcKgg', 'ユナイテッド｜2025/26 プレミアリーグ全試合'],
     ],
   },
   {
@@ -53,9 +55,9 @@ const dialog = `<dialog id="video-player" class="video-player" aria-label="YouTu
           <div id="video-frame"></div>
         </dialog>`;
 
-function cards(items, label, level) {
+function cards(items, { label, analyticsLabel = label }, level) {
   return items.map(([id, title]) => `<article class="video-card">
-    <a href="https://www.youtube.com/watch?v=${id}" data-video-id="${id}" data-video-source="${label}" target="_blank" rel="noopener noreferrer">
+    <a href="https://www.youtube.com/watch?v=${id}" data-video-id="${id}" data-video-source="${analyticsLabel}" target="_blank" rel="noopener noreferrer">
       <div class="video-card__media">
         <img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" />
         <span class="play-button" aria-hidden="true"></span>
@@ -69,7 +71,8 @@ export function renderVideos(snapshot, now, full) {
   const fetched = Date.parse(snapshot?.refreshedAt);
   const valid = fetched <= now && now - fetched < 2 * day;
   const level = full ? 2 : 3;
-  const groups = sources.map(({ key, label, heading, url, limit, curated }) => {
+  const groups = sources.map(source => {
+    const { key, label, heading, url, limit, curated } = source;
     const items = valid && snapshot.videos?.[key];
     const videos = new Map();
     for (const item of Array.isArray(items) ? items : []) {
@@ -78,7 +81,7 @@ export function renderVideos(snapshot, now, full) {
         videos.set(item.id, title);
       }
     }
-    const fallback = videos.size ? `<template data-expiry="${fetched + 2 * day}">${cards(curated, label, level + 1)}</template>` : '';
+    const fallback = videos.size ? `<template data-expiry="${fetched + 2 * day}">${cards(curated, source, level + 1)}</template>` : '';
     if (videos.size < limit) {
       for (const [id, title] of curated) if (!videos.has(id)) videos.set(id, title);
     }
@@ -88,7 +91,7 @@ export function renderVideos(snapshot, now, full) {
         <h${level} id="${key}-videos-title">${heading || label}</h${level}>
         <a href="${url}" target="_blank" rel="noopener noreferrer">${heading ? 'ハイライトをもっと探す' : '公式チャンネルを見る'} ↗</a>
       </div>
-      <div id="${key}-videos" class="video-grid">${cards(visible, label, level + 1)}</div>
+      <div id="${key}-videos" class="video-grid">${cards(visible, source, level + 1)}</div>
       ${fallback}
     </section>`;
   });

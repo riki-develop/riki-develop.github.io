@@ -77,10 +77,30 @@ test('initial HTML includes real cards, full tables and more fixtures and videos
   }
 });
 
+test('fixtures and standings use Manchester United, while Japanese labels use ユナイテッド', () => {
+  const home = render('/', data);
+  const standings = render('/standings/', data);
+  for (const html of [home, standings]) {
+    assert.match(html, /<th scope="row">Manchester United<\/th>/);
+  }
+  assert.match(standings, /Manchester United <strong>13位/);
+  assert.match(home, /<span>Manchester United<\/span><strong>/);
+  const away = { ...matches[0], home: opponent, away: team };
+  const fixtures = render('/matches/', { football: { matches: snapshot([away]) } });
+  assert.match(fixtures, /<\/strong><span>Manchester United<\/span>/);
+  assert.match(fixtures, /<span>ユナイテッドの<\/span><span>試合日程・結果<\/span>/);
+  assert.match(home, /<p>ユナイテッド公式<\/p>/);
+  assert.match(home, /data-video-source="マンチェスターU公式"/);
+  for (const { path } of pages) {
+    const html = render(path, data).replaceAll(/ data-video-source="[^"]*"/g, '');
+    assert.doesNotMatch(html, /マン(?:チェスター)?[UＵ]/);
+  }
+});
+
 test('missing and expired feeds leave manual picks and official links in static HTML', () => {
   for (const result of [render('/', { football: {}, feeds: {} }), render('/', data, now + 48 * 3600000)]) {
     assert.doesNotMatch(result, /Match report|Test &amp; Club|Video #|class="united-row"|x.com\/search\?/);
-    assert.match(result, /マンU公式の日程/);
+    assert.match(result, /ユナイテッド公式の日程/);
     assert.match(result, /プレミアリーグ公式サイト/);
     assert.match(result, /data-video-id=/);
     assert.match(result, /data-article-source="サッカーキング"/);

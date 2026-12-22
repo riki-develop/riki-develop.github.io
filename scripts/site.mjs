@@ -9,11 +9,11 @@ const origin = 'https://riki-develop.github.io';
 const brand = 'UNITED FOOTBALL TIMES';
 export const pages = [
   {
-    path: '/', label: 'ホーム', title: 'マンチェスターUと世界のサッカー',
+    path: '/', label: 'ホーム', title: 'ユナイテッドと世界のサッカー',
     description: 'マンチェスター・ユナイテッドの試合日程・結果、プレミアリーグ順位表、公式動画、国内外の最新ニュースをまとめた非公式ファンサイト。',
   },
   {
-    path: '/matches/', label: '試合日程・結果', title: 'マンチェスターUの試合日程・結果',
+    path: '/matches/', label: '試合日程・結果', title: 'ユナイテッドの試合日程・結果',
     description: 'マンチェスター・ユナイテッドの次戦と直近の試合結果を掲載。キックオフは日本時間、左側がホームチームです。',
   },
   {
@@ -21,11 +21,11 @@ export const pages = [
     description: 'プレミアリーグ各クラブの試合数、得失点差、勝点を一覧で比較。マンチェスター・ユナイテッドの順位と今季の成績も確認できます。',
   },
   {
-    path: '/videos/', label: '動画', title: 'マンチェスターUの動画と試合ハイライト',
+    path: '/videos/', label: '動画', title: 'ユナイテッドの動画と試合ハイライト',
     description: 'マンチェスター・ユナイテッド、プレミアリーグ、WOWOWサッカーの公式チャンネルから、ハイライトや選手の映像を新着順に紹介します。',
   },
   {
-    path: '/news/', label: 'ニュース', title: 'マンチェスターUの最新ニュース',
+    path: '/news/', label: 'ニュース', title: 'ユナイテッドの最新ニュース',
     description: 'マンチェスター・ユナイテッドの試合や移籍をめぐる報道を海外・国内メディア別に掲載。気になる見出しから各媒体の元記事へ進めます。',
   },
 ];
@@ -78,7 +78,7 @@ function metadata(page) {
 }
 
 function introduction({ label, title, description }) {
-  const heading = title.split(/(?<=マンチェスターUの)/).map(part => `<span>${escapeHtml(part)}</span>`).join('');
+  const heading = title.split(/(?<=ユナイテッドの)/).map(part => `<span>${escapeHtml(part)}</span>`).join('');
   return `<header class="page-intro">
     <div>
       <nav aria-label="パンくず"><a href="/">ホーム</a><span aria-hidden="true"> / </span><span aria-current="page">${label}</span></nav>

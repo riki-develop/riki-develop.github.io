@@ -25,10 +25,10 @@ export function renderSocial(matches, now, listUrl) {
         <span>${label}</span><strong>@${account}</strong><span aria-hidden="true">↗</span></a>`).join('\n')}
     </div>
     ${opponent ? `<a class="match-search" href="https://x.com/search?q=${query}&amp;f=live" target="_blank" rel="noopener noreferrer"
-      data-until="${Math.min(Date.parse(next.utcDate), Date.parse(matches.fetchedAt) + 86400000)}">次の対戦相手「${escapeHtml(opponent.name)}」をマンU公式の投稿から探す ↗</a>` : ''}
+      data-until="${Math.min(Date.parse(next.utcDate), Date.parse(matches.fetchedAt) + 86400000)}">次の対戦相手「${escapeHtml(opponent.name)}」をユナイテッド公式の投稿から探す ↗</a>` : ''}
     <div id="x-timeline" class="x-timeline">
       <a class="twitter-timeline" href="${timeline.replace('https://x.com/', 'https://twitter.com/')}" data-height="520" data-lang="ja"
-        data-dnt="true" target="_blank" rel="noopener noreferrer">${listUrl ? '公開リスト' : 'マンチェスターU公式'}のタイムラインをXで開く ↗</a>
+        data-dnt="true" target="_blank" rel="noopener noreferrer">${listUrl ? '公開リスト' : 'ユナイテッド公式'}のタイムラインをXで開く ↗</a>
     </div>
   </section>`;
 }

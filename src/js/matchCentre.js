@@ -5,7 +5,7 @@ const format = options => new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tok
 const date = format({ month: 'numeric', day: 'numeric', weekday: 'short' });
 const clock = format({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const stamp = format({ month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const name = team => team.id === unitedId ? 'マンチェスターU' : escapeHtml(team.name);
+const name = team => team.id === unitedId ? 'Manchester United' : escapeHtml(team.name);
 const updated = part => stamp.format(new Date(part.fetchedAt)) + ' 取得（日本時間・配信遅延あり）';
 
 function matchRow(match) {
@@ -41,7 +41,7 @@ export function renderMatches(part, now, full) {
   const games = isFresh(part, now) && Array.isArray(part.data) ? part.data : [];
   const { upcoming, finished } = selectMatches(games, now, full ? games.length : 5);
   const available = upcoming.length || finished.length;
-  return `<section class="match-centre" id="matches" aria-label="マンチェスターUの試合日程と結果">
+  return `<section class="match-centre" id="matches" aria-label="ユナイテッドの試合日程と結果">
     ${available ? `<div id="match-cards" data-expires="${expiry(part)}">
       <div class="match-grid">
         ${matchGroup(full ? 'FIXTURES' : 'NEXT MATCH', '試合日程', upcoming, full)}
@@ -49,11 +49,11 @@ export function renderMatches(part, now, full) {
       </div>
       <p class="match-date">左がホームチーム ・ ${updated(part)}</p>
     </div>` : ''}
-    <p class="unavailable"${available ? ' hidden' : ''}>最新の試合日程と結果はマンU公式サイトでご確認ください。</p>
+    <p class="unavailable"${available ? ' hidden' : ''}>最新の試合日程と結果はユナイテッド公式サイトでご確認ください。</p>
     <div class="match-links">
       ${full ? '' : '<a href="/matches/">試合日程・結果一覧 →</a>'}
       <a href="/standings/">プレミアリーグ順位表 →</a>
-      <a href="https://www.manutd.com/en/matches/mens-team/fixtures" target="_blank" rel="noopener noreferrer">マンU公式の日程 ↗</a>
+      <a href="https://www.manutd.com/en/matches/mens-team/fixtures" target="_blank" rel="noopener noreferrer">ユナイテッド公式の日程 ↗</a>
     </div>
   </section>`;
 }
@@ -88,7 +88,7 @@ export function renderStandings(part, now, full) {
         <p id="table-date">${updated(part)}</p>
       </div>
       ${full && united ? `<p class="club-form">
-        <span>マンチェスターU <strong>${escapeHtml(united.position)}位</strong></span>
+        <span>${name(united)} <strong>${escapeHtml(united.position)}位</strong></span>
         <span>勝点 ${escapeHtml(united.points)}</span>
         <span>${escapeHtml(united.won)}勝 ${escapeHtml(united.draw)}分 ${escapeHtml(united.lost)}敗</span>
       </p>` : ''}
@@ -102,6 +102,6 @@ export function renderStandings(part, now, full) {
       ${full ? '' : `<button id="table-toggle" type="button" hidden aria-expanded="false" aria-controls="table-body">全${rows.length}クラブを表示</button>`}
     </div>` : ''}
     <p class="unavailable"${available ? ' hidden' : ''}>最新順位は<a href="https://www.premierleague.com/en/tables/premier-league">プレミアリーグ公式サイト ↗</a>でご確認ください。</p>
-    <div class="match-links">${full ? '<a href="/matches/">マンUの試合日程・結果 →</a>' : '<a href="/standings/">順位表の詳細へ →</a>'}</div>
+    <div class="match-links">${full ? '<a href="/matches/">ユナイテッドの試合日程・結果 →</a>' : '<a href="/standings/">順位表の詳細へ →</a>'}</div>
   </section>`;
 }

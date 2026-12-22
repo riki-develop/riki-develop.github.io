@@ -4,15 +4,17 @@
 
 ## サイト構成
 
+試合日程・結果と順位表では、クラブ名を英語（Manchester United など）で表示します。日本語での略称は「ユナイテッド」に統一しています。
+
 トップページ（`/`）では、メインビジュアルと主要リーグの公式サイトへのリンクに続き、次の5つのコーナーを上から順に表示します。
 
 | コーナー | トップページ | 専用ページ |
 | --- | --- | --- |
 | 1. 試合日程・結果 | 次戦と直近の結果を表示。日程・結果をそれぞれ最大5試合まで展開可能 | [`/matches/`](https://riki-develop.github.io/matches/) 取得できた前後90日分の試合を一覧表示 |
-| 2. プレミアリーグ順位表 | 上位5クラブとマンU、その前後1クラブを表示。全20クラブに切り替え可能 | [`/standings/`](https://riki-develop.github.io/standings/) 全20クラブの順位とマンUの勝点・勝敗成績 |
-| 3. 動画・ハイライト | マンU公式3本、プレミアリーグ公式6本、WOWOWサッカー公式3本の計12本 | [`/videos/`](https://riki-develop.github.io/videos/) 各チャンネル最大12本、計最大36本 |
+| 2. プレミアリーグ順位表 | 上位5クラブとユナイテッド、その前後1クラブを表示。全20クラブに切り替え可能 | [`/standings/`](https://riki-develop.github.io/standings/) 全20クラブの順位とユナイテッドの勝点・勝敗成績 |
+| 3. 動画・ハイライト | ユナイテッド公式3本、プレミアリーグ公式6本、WOWOWサッカー公式3本の計12本 | [`/videos/`](https://riki-develop.github.io/videos/) 各チャンネル最大12本、計最大36本 |
 | 4. 最新ニュース | 海外・国内メディア別に新着記事を表示。媒体での絞り込みと公開日順の並べ替えに対応 | [`/news/`](https://riki-develop.github.io/news/) 海外・国内の各欄に直接移動でき、過去のピックアップも展開して表示 |
-| 5. Xピックアップ | 6アカウントへのリンク、次の対戦相手に関する投稿の検索リンク、マンU公式タイムライン | [トップページ内のX欄](https://riki-develop.github.io/#social) のみ |
+| 5. Xピックアップ | 6アカウントへのリンク、次の対戦相手に関する投稿の検索リンク、ユナイテッド公式タイムライン | [トップページ内のX欄](https://riki-develop.github.io/#social) のみ |
 
 ## コンテンツの更新方法
 
@@ -21,8 +23,8 @@ GitHub Actions が **毎時37分ごろ（日本時間）** に試合・順位表
 - **試合・順位表**は football-data.org から取得します。試合は日本時間で表示し、左がホームチームです。配信に遅れがあるため、取得時刻も表示します。
 - **動画**は YouTube Data API で取得し、チャンネル別に新着順で表示します。動画はページ内で再生できます。
 - **海外記事**は The Guardian（API、最大5件）と BBC Sport（RSS、最大4件）から自動取得し、手動で選んだ記事も掲載します。
-- **国内記事**は現在、サッカーキングとゲキサカから手動で選んでいます。各媒体のマンU関連ページにもリンクしています。
-- **X**は閲覧時に [@ManUtd](https://x.com/ManUtd) のタイムラインを読み込みます。埋め込みが表示されない場合も各アカウントへのリンクを使えます。次戦が決まっているときは、対戦相手の名前でマンU公式の投稿を検索できます。
+- **国内記事**は現在、サッカーキングとゲキサカから手動で選んでいます。各媒体のユナイテッド関連ページにもリンクしています。
+- **X**は閲覧時に [@ManUtd](https://x.com/ManUtd) のタイムラインを読み込みます。埋め込みが表示されない場合も各アカウントへのリンクを使えます。次戦が決まっているときは、対戦相手の名前でユナイテッド公式の投稿を検索できます。
 
 記事は重複を整理し、手動で選んだものを優先します。「最新ニュース」には公開から7日未満の記事を掲載し、24時間未満の記事には `NEW` を付けます。7日以上経過した手動記事は「過去のピックアップ」に残ります。
 
@@ -57,10 +59,10 @@ GitHub Actions が **毎時37分ごろ（日本時間）** に試合・順位表
 | 種類 | 名前 | 用途 |
 | --- | --- | --- |
 | Secret | `FOOTBALL_DATA_API_KEY` | [football-data.org](https://www.football-data.org/client/register) の試合日程・結果と順位表 |
-| Secret | `GUARDIAN_API_KEY` | [The Guardian Open Platform](https://open-platform.theguardian.com/access/) のマンU関連記事 |
+| Secret | `GUARDIAN_API_KEY` | [The Guardian Open Platform](https://open-platform.theguardian.com/access/) のユナイテッド関連記事 |
 | Secret | `YOUTUBE_API_KEY` | YouTube Data API v3 の動画検索 |
 | Variable | `GEKISAKA_RSS_APPROVED` | 掲載許可を確認後、`true` でゲキサカのRSS取得を有効化 |
-| Variable | `X_LIST_URL` | 公開XリストのURL（`https://x.com/i/lists/<リストID>`）。未設定時はマンU公式 |
+| Variable | `X_LIST_URL` | 公開XリストのURL（`https://x.com/i/lists/<リストID>`）。未設定時はユナイテッド公式 |
 | Variable | `GTM_CONTAINER_ID` | 本番ビルド時に埋め込むGTMコンテナID |
 
 [クリック計測](src/js/analytics.js) では、GTM のデータレイヤーを通じて次のイベントを GA4 に送ります。
@@ -75,11 +77,11 @@ GitHub Actions が **毎時37分ごろ（日本時間）** に試合・順位表
 <details>
 <summary>データの取得条件と更新に失敗した場合の動作</summary>
 
-- [試合・順位表](scripts/update-football.mjs) は football-data.org v4 からマンU（ID 66）の前後90日分の試合とプレミアリーグの総合順位を別々に取得します。失敗した場合は取得後24時間未満の前回データを使い、利用できなければ公式サイトへ案内します。
+- [試合・順位表](scripts/update-football.mjs) は football-data.org v4 からユナイテッド（ID 66）の前後90日分の試合とプレミアリーグの総合順位を別々に取得します。失敗した場合は取得後24時間未満の前回データを使い、利用できなければ公式サイトへ案内します。
 - [動画検索](scripts/update-youtube-highlights.mjs) は各チャンネルから最大36本を取得します。件数が不足した場合や取得から48時間以上経過した場合は、[登録済みの動画](scripts/render/videos.mjs) で補います。
-- [BBC Sport](scripts/update-bbc-news.mjs) はマンU向けRSS、[The Guardian](scripts/update-guardian.mjs) はマンUのタグを使って取得します。[記事の統合処理](src/js/news.js) で未来の日付や無効な日付を除外します。
+- [BBC Sport](scripts/update-bbc-news.mjs) はユナイテッド向けRSS、[The Guardian](scripts/update-guardian.mjs) はユナイテッドのタグを使って取得します。[記事の統合処理](src/js/news.js) で未来の日付や無効な日付を除外します。
 - The Guardian の開発者キーは非商用向けです。取得に失敗した場合や取得から24時間経過した場合はAPI記事を表示しません。**更新が止まった場合は取得から24時間以内に、該当記事を含むトップ・ニュースのHTMLと `guardian-news.json` を再生成して公開するか、配信を停止してください。** 広告導入前に[利用規約](https://www.theguardian.com/open-platform/terms-and-conditions)と[出典表示](https://www.theguardian.com/open-platform/logos)を再確認してください。
-- [ゲキサカのRSS](scripts/update-domestic-news.mjs) を有効にすると、公開から72時間未満のマンU関連記事を最大4件掲載します。取得は1時間に1回までで、失敗時は取得後48時間未満のデータを再利用します。
+- [ゲキサカのRSS](scripts/update-domestic-news.mjs) を有効にすると、公開から72時間未満のユナイテッド関連記事を最大4件掲載します。取得は1時間に1回までで、失敗時は取得後48時間未満のデータを再利用します。
 - [Xの埋め込み](src/js/xTimeline.js) はX公式ウィジェットを使います。X APIキーは不要で、投稿をサイト側に保存しません。
 
 </details>

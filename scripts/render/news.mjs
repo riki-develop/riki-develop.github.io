@@ -23,7 +23,7 @@ function newsCard({ source, title, time, url, guardian, expires }, now, level) {
 }
 
 const domesticLinks = `<div class="publisher-links">
-  <span>マンUの関連記事を探す</span>
+  <span>ユナイテッドの関連記事を探す</span>
   <a target="_blank" rel="noopener noreferrer" href="https://www.soccer-king.jp/team/article/420279.html">サッカーキング ↗</a>
   <a target="_blank" rel="noopener noreferrer" href="https://web.gekisaka.jp/club/detail?club_id=1567&amp;code=manchesterunited">ゲキサカ ↗</a>
 </div>`;
