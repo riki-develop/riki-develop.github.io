@@ -4,7 +4,7 @@ on:
   push:
     branches: [master]
   schedule:
-    - cron: '37 * * * *'
+    - cron: '37 */3 * * *'
   workflow_dispatch:
 
 permissions:
