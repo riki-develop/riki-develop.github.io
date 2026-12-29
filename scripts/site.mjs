@@ -5,7 +5,7 @@ import { renderNews } from './render/news.mjs';
 import { renderSocial } from './render/social.mjs';
 import { renderVideos } from './render/videos.mjs';
 
-const origin = 'https://riki-develop.github.io';
+const pagesOrigin = 'https://riki-develop.github.io';
 const brand = 'UNITED FOOTBALL TIMES';
 export const pages = [
   {
@@ -47,7 +47,7 @@ export function readData(directory = 'public/data') {
   };
 }
 
-function metadata(page) {
+function metadata(page, origin) {
   const url = origin + page.path;
   const title = page.path === '/' ? brand + ' | ' + page.title : page.title + ' | ' + brand;
   const schema = page.path === '/' ? {
@@ -108,16 +108,16 @@ function content(path, { football, videos, feeds }, now, listUrl) {
   }
 }
 
-export function renderPage(template, page, data, now, listUrl) {
+export function renderPage(template, page, data, now, listUrl, origin = pagesOrigin) {
   const nav = pages.slice(1).map(({ path, label }) =>
     `<a href="${path}"${path === page.path ? ' aria-current="page"' : ''}>${label}</a>`).join('\n');
   const intro = page.path === '/' ? '' : introduction(page);
-  return template.replace('<!--metadata-->', () => metadata(page))
+  return template.replace('<!--metadata-->', () => metadata(page, origin))
     .replace('<!--navigation-->', () => nav + '<a href="/#social">X</a>')
     .replace('<!--content-->', () => intro + content(page.path, data, now, listUrl));
 }
 
-export function sitemap() {
+export function sitemap(origin = pagesOrigin) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map(page => `  <url><loc>${origin}${page.path}</loc></url>`).join('\n')}

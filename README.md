@@ -38,6 +38,20 @@ GitHub Actions が **3時間ごと（1日8回）** に試合・順位表・動�
 
 データだけを今すぐ更新する場合は、[GitHub Actions](https://github.com/riki-develop/riki-develop.github.io/actions/workflows/publish-youtube-highlights.yml) で **Run workflow** を開き、`master` を選んで実行します。
 
+## Cloudflare の非公開環境
+
+Cloudflare Workers の `united-football-times` に5ページの検証用ファイルを配置しています。独自ドメイン、`workers.dev`、プレビューURLはすべて無効です。現在の公開先と3時間ごとの更新先は引き続き GitHub Pages です。転送は設定していません。
+
+Node.js 24 で `npm ci` を実行後、次のコマンドを使います。
+
+| コマンド | 用途 |
+| --- | --- |
+| `npm run build:cloudflare` | 検証用のファイルを `.cloudflare/output/` に生成 |
+| `npm run deploy:cloudflare -- --dry-run` | アップロードせずにビルドと配信設定を確認 |
+| `npm run deploy:cloudflare` | `cf auth login` 済みのアカウントで非公開の Worker を更新 |
+
+検証用ビルドでは正規URLとサイトマップに `https://unitedfootballtimes.com` を使い、APIの取得データとGTMを除外しています。試合日程と順位表は公式サイトへの案内を表示します。本番移行時には通常データと計測を使うビルド、検索エンジンのアクセス許可、独自ドメインの接続、定期更新先の変更が必要です。
+
 ## 技術構成
 
 | 用途 | 使用技術 |
@@ -49,7 +63,7 @@ GitHub Actions が **3時間ごと（1日8回）** に試合・順位表・動�
 
 [取得スクリプト](scripts/) が公開用のデータを `public/data/` に保存し、Vite がビルド時に試合・順位・動画・記事をHTMLに埋め込みます（SSG）。JavaScriptを無効にしても情報を読めます。絞り込み、動画のページ内再生、Xの埋め込みにはJavaScriptを使います。生成した JSON と `dist/` は Git の管理対象外です。
 
-[ページ定義](scripts/site.mjs) から、ページ別のタイトル・説明・正規URL・OGP・構造化データと `sitemap.xml` を生成します。ドメイン変更時は同ファイルの `origin` と [robots.txt](public/robots.txt) のサイトマップURLを更新します。
+[ページ定義](scripts/site.mjs) から、ページ別のタイトル・説明・正規URL・OGP・構造化データと `sitemap.xml` を生成します。GitHub Pages のURLは同ファイルの `pagesOrigin` と [robots.txt](public/robots.txt) で、検証用のURLは [Vite設定](vite.config.js) で管理します。
 
 <details>
 <summary>GitHub Actions の設定とアクセス計測</summary>

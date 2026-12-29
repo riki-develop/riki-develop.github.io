@@ -57,6 +57,24 @@ test('Vite emits five linked documents, canonical metadata and sitemap from a si
   assert.equal(descriptions.size, pages.length);
 });
 
+test('Cloudflare staging uses the new URL without production data or analytics', async () => {
+  const built = await build({
+    mode: 'cloudflare-staging', logLevel: 'silent', build: { write: false },
+    plugins: [{ name: 'check-staging', configResolved(config) {
+      assert.equal(config.build.copyPublicDir, false);
+    } }],
+  });
+  const outputs = new Map(built.output.map(file => [file.fileName, file.source]));
+  const origin = 'https://unitedfootballtimes.com';
+  assert.equal(outputs.get('sitemap.xml'), sitemap(origin));
+  for (const { path } of pages) {
+    const html = outputs.get(path.slice(1) + 'index.html');
+    assert.ok(html.includes('<link rel="canonical" href="' + origin + path + '"'));
+    assert.ok(html.includes('<meta property="og:url" content="' + origin + path + '"'));
+    assert.doesNotMatch(html, /riki-develop\.github\.io|googletagmanager|class="fixture"|class="united-row"|guardian-credit/);
+  }
+});
+
 test('initial HTML includes real cards, full tables and more fixtures and videos on dedicated pages', () => {
   const home = render('/', data);
   assert.equal(home.match(/class="fixture"/g).length, 5);

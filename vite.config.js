@@ -1,7 +1,9 @@
 import { defineConfig, loadEnv } from 'vite'
 import { pages, readData, renderPage, sitemap } from './scripts/site.mjs'
 
-function staticPages(listUrl) {
+function staticPages(listUrl, staging = false) {
+  const origin = staging ? 'https://unitedfootballtimes.com' : undefined
+  const loadData = () => staging ? { football: {}, feeds: {}, videos: null } : readData()
   return {
     name: 'football-pages',
     configureServer(server) {
@@ -9,7 +11,7 @@ function staticPages(listUrl) {
         const path = req.url.split('?')[0]
         if (path === '/sitemap.xml') {
           res.setHeader('Content-Type', 'application/xml')
-          return res.end(sitemap())
+          return res.end(sitemap(origin))
         }
         if (pages.some(page => page.path === path || page.path + 'index.html' === path)) {
           req.url = '/index.html'
@@ -23,7 +25,7 @@ function staticPages(listUrl) {
         if (!ctx.server) return
         const path = (ctx.originalUrl || ctx.path).split('?')[0].replace(/index\.html$/, '')
         const page = pages.find(item => item.path === path)
-        if (page) return renderPage(html, page, readData(), Date.now(), listUrl)
+        if (page) return renderPage(html, page, loadData(), Date.now(), listUrl, origin)
       },
     },
     // Reuse the shell after Vite has inserted hashed assets and the optional GTM tags.
@@ -31,14 +33,14 @@ function staticPages(listUrl) {
       order: 'post',
       handler(_, bundle) {
         const template = bundle['index.html'].source
-        const data = readData()
+        const data = loadData()
         const now = Date.now()
         for (const page of pages) {
-          const source = renderPage(template, page, data, now, listUrl)
+          const source = renderPage(template, page, data, now, listUrl, origin)
           if (page.path === '/') bundle['index.html'].source = source
           else this.emitFile({ type: 'asset', fileName: page.path.slice(1) + 'index.html', source })
         }
-        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() })
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(origin) })
       },
     },
   }
@@ -86,6 +88,7 @@ function tagManager(containerId) {
 }
 
 export default defineConfig(({ command, mode }) => {
+  const staging = mode === 'cloudflare-staging'
   const { GTM_CONTAINER_ID: containerId, X_LIST_URL: listUrl } = loadEnv(mode, process.cwd(), ['GTM_', 'X_LIST_'])
   const listId = listUrl?.trim().match(/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/i\/lists\/(\d+)\/?(?:[?#].*)?$/i)?.[1]
   if (listUrl && !listId) console.warn('X_LIST_URL must be a public X list URL (https://x.com/i/lists/…).')
@@ -95,10 +98,12 @@ export default defineConfig(({ command, mode }) => {
     publicDir: '../public',
     appType: 'mpa',
     plugins: [
-      staticPages(listId ? `https://x.com/i/lists/${listId}` : ''),
-      command === 'build' && containerId?.trim() && tagManager(containerId.trim()),
+      staticPages(listId ? `https://x.com/i/lists/${listId}` : '', staging),
+      command === 'build' && !staging && containerId?.trim() && tagManager(containerId.trim()),
     ],
     build: {
+      // Staging copies only images and the favicon, never public/data snapshots.
+      copyPublicDir: !staging,
       // Keep the production browser targets used by the Vite 4 build.
       target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
       outDir: '../dist',
