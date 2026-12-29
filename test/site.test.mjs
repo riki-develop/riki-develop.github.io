@@ -36,10 +36,10 @@ test('Vite emits five linked documents, canonical metadata and sitemap from a si
   const descriptions = new Set();
   assert.deepEqual(pages.map(p => p.path), ['/', '/matches/', '/standings/', '/videos/', '/news/']);
   assert.equal(outputs.get('sitemap.xml'), sitemap());
-  assert.match(readFileSync('public/robots.txt', 'utf8'), /Sitemap: https:\/\/riki-develop.github.io\/sitemap.xml/);
+  assert.match(readFileSync('public/robots.txt', 'utf8'), /Sitemap: https:\/\/unitedfootballtimes\.com\/sitemap\.xml/);
   for (const page of pages) {
     const html = outputs.get(page.path.slice(1) + 'index.html');
-    const url = 'https://riki-develop.github.io' + page.path;
+    const url = 'https://unitedfootballtimes.com' + page.path;
     assert.ok(sitemap().includes('<loc>' + url + '</loc>'));
     assert.ok(html.includes('<link rel="canonical" href="' + url + '"'));
     assert.ok(html.includes('<meta property="og:url" content="' + url + '"'));
@@ -55,24 +55,6 @@ test('Vite emits five linked documents, canonical metadata and sitemap from a si
   }
   assert.equal(titles.size, pages.length);
   assert.equal(descriptions.size, pages.length);
-});
-
-test('Cloudflare staging uses the new URL without production data or analytics', async () => {
-  const built = await build({
-    mode: 'cloudflare-staging', logLevel: 'silent', build: { write: false },
-    plugins: [{ name: 'check-staging', configResolved(config) {
-      assert.equal(config.build.copyPublicDir, false);
-    } }],
-  });
-  const outputs = new Map(built.output.map(file => [file.fileName, file.source]));
-  const origin = 'https://unitedfootballtimes.com';
-  assert.equal(outputs.get('sitemap.xml'), sitemap(origin));
-  for (const { path } of pages) {
-    const html = outputs.get(path.slice(1) + 'index.html');
-    assert.ok(html.includes('<link rel="canonical" href="' + origin + path + '"'));
-    assert.ok(html.includes('<meta property="og:url" content="' + origin + path + '"'));
-    assert.doesNotMatch(html, /riki-develop\.github\.io|googletagmanager|class="fixture"|class="united-row"|guardian-credit/);
-  }
 });
 
 test('initial HTML includes real cards, full tables and more fixtures and videos on dedicated pages', () => {

@@ -1,6 +1,6 @@
 # UNITED FOOTBALL TIMES
 
-[UNITED FOOTBALL TIMES](https://riki-develop.github.io/) は、マンチェスター・ユナイテッドの試合日程・結果、プレミアリーグ順位表、動画、国内外のニュースをまとめた非公式ファンサイトです。
+[UNITED FOOTBALL TIMES](https://unitedfootballtimes.com/) は、マンチェスター・ユナイテッドの試合日程・結果、プレミアリーグ順位表、動画、国内外のニュースをまとめた非公式ファンサイトです。
 
 ## サイト構成
 
@@ -10,11 +10,11 @@
 
 | コーナー | トップページ | 専用ページ |
 | --- | --- | --- |
-| 1. 試合日程・結果 | 次戦と直近の結果を表示。日程・結果をそれぞれ最大5試合まで展開可能 | [`/matches/`](https://riki-develop.github.io/matches/) 取得できた前後90日分の試合を一覧表示 |
-| 2. プレミアリーグ順位表 | 上位5クラブとユナイテッド、その前後1クラブを表示。全20クラブに切り替え可能 | [`/standings/`](https://riki-develop.github.io/standings/) 全20クラブの順位とユナイテッドの勝点・勝敗成績 |
-| 3. 動画・ハイライト | ユナイテッド公式3本、プレミアリーグのハイライト6本、WOWOWサッカー公式3本の計12本。ハイライトはU-NEXT（日本語）とPL公式（英語）を切り替え可能 | [`/videos/`](https://riki-develop.github.io/videos/) 4チャンネル各最大12本、計最大48本 |
-| 4. 最新ニュース | 海外・国内メディア別に新着記事を表示。媒体での絞り込みと公開日順の並べ替えに対応 | [`/news/`](https://riki-develop.github.io/news/) 海外・国内の各欄に直接移動でき、過去のピックアップも展開して表示 |
-| 5. Xピックアップ | 6アカウントへのリンク、次の対戦相手に関する投稿の検索リンク、ユナイテッド公式タイムライン | [トップページ内のX欄](https://riki-develop.github.io/#social) のみ |
+| 1. 試合日程・結果 | 次戦と直近の結果を表示。日程・結果をそれぞれ最大5試合まで展開可能 | [`/matches/`](https://unitedfootballtimes.com/matches/) 取得できた前後90日分の試合を一覧表示 |
+| 2. プレミアリーグ順位表 | 上位5クラブとユナイテッド、その前後1クラブを表示。全20クラブに切り替え可能 | [`/standings/`](https://unitedfootballtimes.com/standings/) 全20クラブの順位とユナイテッドの勝点・勝敗成績 |
+| 3. 動画・ハイライト | ユナイテッド公式3本、プレミアリーグのハイライト6本、WOWOWサッカー公式3本の計12本。ハイライトはU-NEXT（日本語）とPL公式（英語）を切り替え可能 | [`/videos/`](https://unitedfootballtimes.com/videos/) 4チャンネル各最大12本、計最大48本 |
+| 4. 最新ニュース | 海外・国内メディア別に新着記事を表示。媒体での絞り込みと公開日順の並べ替えに対応 | [`/news/`](https://unitedfootballtimes.com/news/) 海外・国内の各欄に直接移動でき、過去のピックアップも展開して表示 |
+| 5. Xピックアップ | 6アカウントへのリンク、次の対戦相手に関する投稿の検索リンク、ユナイテッド公式タイムライン | [トップページ内のX欄](https://unitedfootballtimes.com/#social) のみ |
 
 ## コンテンツの更新方法
 
@@ -34,44 +34,43 @@ GitHub Actions が **3時間ごと（1日8回）** に試合・順位表・動�
 - **記事を追加する**ときは、[selectedArticles.js](src/js/selectedArticles.js) に既存の形式で媒体名・見出し・URL・公開日を追加します。国内は `domestic`、海外は `international` です。
 - **Xのアカウントを変更する**ときは、[social.mjs](scripts/render/social.mjs) の `accounts` を編集します。対戦相手の検索リンクは試合日程から自動で作ります。
 
-変更したファイルを `master` に push すると、[公開ワークフロー](.github/workflows/publish-youtube-highlights.yml) がテスト・データ取得・ビルドを実行し、GitHub Pages に公開します。
+変更したファイルを `master` に push すると、[公開ワークフロー](.github/workflows/publish-youtube-highlights.yml) がテスト・データ取得・ビルドを実行し、Cloudflare Workers に公開します。
 
 データだけを今すぐ更新する場合は、[GitHub Actions](https://github.com/riki-develop/riki-develop.github.io/actions/workflows/publish-youtube-highlights.yml) で **Run workflow** を開き、`master` を選んで実行します。
 
-## Cloudflare の非公開環境
+## Cloudflare Workers への公開
 
-Cloudflare Workers の `united-football-times` に5ページの検証用ファイルを配置しています。独自ドメイン、`workers.dev`、プレビューURLはすべて無効です。現在の公開先と3時間ごとの更新先は引き続き GitHub Pages です。転送は設定していません。
-
-Node.js 24 で `npm ci` を実行後、次のコマンドを使います。
+GitHub Actions は3時間ごと、master への push 時、手動実行時に、既存の Worker `united-football-times` を更新します。公開先は `https://unitedfootballtimes.com/` です。独自ドメインは初回のみ設定し、通常の更新時はDNSを変更しません。workers.dev とプレビューURLは無効です。
 
 | コマンド | 用途 |
 | --- | --- |
-| `npm run build:cloudflare` | 検証用のファイルを `.cloudflare/output/` に生成 |
-| `npm run deploy:cloudflare -- --dry-run` | アップロードせずにビルドと配信設定を確認 |
-| `npm run deploy:cloudflare` | `cf auth login` 済みのアカウントで非公開の Worker を更新 |
-
-検証用ビルドでは正規URLとサイトマップに `https://unitedfootballtimes.com` を使い、APIの取得データとGTMを除外しています。試合日程と順位表は公式サイトへの案内を表示します。本番移行時には通常データと計測を使うビルド、検索エンジンのアクセス許可、独自ドメインの接続、定期更新先の変更が必要です。
+| `npm run build:cloudflare` | APIデータをHTMLに埋め込み、公開ファイルを `.cloudflare/output/` に生成。取得したJSONは配信しません |
+| `npm run deploy:cloudflare -- --dry-run` | 生成済みのファイルと設定を確認 |
+| `npm run deploy:cloudflare` | 直前に生成したファイルを本番へ公開。通常は最新のAPIデータとGTMを使えるActionsから実行 |
+| `npm run domain:cloudflare` | 初回の独自ドメイン設定専用。Workerの配信設定だけを反映 |
 
 ## 技術構成
 
 | 用途 | 使用技術 |
 | --- | --- |
 | 画面 | HTML、SCSS、JavaScript（ES Modules） |
-| データ取得・テスト | Node.js 20、npm、GitHub Actions |
-| ビルド・公開 | Vite 7（静的サイト生成）、Dart Sass、GitHub Pages |
+| データ取得・テスト | Node.js 24、npm、GitHub Actions |
+| ビルド・公開 | Vite 7（静的サイト生成）、Dart Sass、Cloudflare Workers Static Assets |
 | アクセス計測 | Google タグ マネージャー（GTM）、Google Analytics 4（GA4） |
 
 [取得スクリプト](scripts/) が公開用のデータを `public/data/` に保存し、Vite がビルド時に試合・順位・動画・記事をHTMLに埋め込みます（SSG）。JavaScriptを無効にしても情報を読めます。絞り込み、動画のページ内再生、Xの埋め込みにはJavaScriptを使います。生成した JSON と `dist/` は Git の管理対象外です。
 
-[ページ定義](scripts/site.mjs) から、ページ別のタイトル・説明・正規URL・OGP・構造化データと `sitemap.xml` を生成します。GitHub Pages のURLは同ファイルの `pagesOrigin` と [robots.txt](public/robots.txt) で、検証用のURLは [Vite設定](vite.config.js) で管理します。
+[ページ定義](scripts/site.mjs) から、ページ別のタイトル・説明・正規URL・OGP・構造化データと `sitemap.xml` を生成します。ドメインは同ファイルの `origin` と [robots.txt](public/robots.txt) で管理します。
 
 <details>
 <summary>GitHub Actions の設定とアクセス計測</summary>
 
-[Settings → Secrets and variables → Actions](https://github.com/riki-develop/riki-develop.github.io/settings/secrets/actions) で設定します。APIキーは取得処理だけで使い、コードや公開ファイルには含めません。
+[Settings → Secrets and variables → Actions](https://github.com/riki-develop/riki-develop.github.io/settings/secrets/actions) で設定します。外部データ取得用のAPIキーは取得処理だけで使い、コードや公開ファイルには含めません。
 
 | 種類 | 名前 | 用途 |
 | --- | --- | --- |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | 配信先のアカウントID |
+| Secret | `CLOUDFLARE_API_TOKEN` | 対象Workerを更新するためのトークン。デプロイ時のみ使用 |
 | Secret | `FOOTBALL_DATA_API_KEY` | [football-data.org](https://www.football-data.org/client/register) の試合日程・結果と順位表 |
 | Secret | `GUARDIAN_API_KEY` | [The Guardian Open Platform](https://open-platform.theguardian.com/access/) のユナイテッド関連記事 |
 | Secret | `YOUTUBE_API_KEY` | YouTube Data API v3 の動画検索 |
@@ -103,7 +102,7 @@ Node.js 24 で `npm ci` を実行後、次のコマンドを使います。
 <details>
 <summary>ローカル開発とテスト</summary>
 
-GitHub Actions と同じ Node.js 20 系を使う場合は 20.19 以降が必要です。APIキーがなくても画面を確認できます。
+GitHub Actions と同じ Node.js 24 を使用します。APIキーがなくても画面を確認できます。
 
 ```sh
 npm ci

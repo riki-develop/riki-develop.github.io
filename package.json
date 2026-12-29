@@ -12,7 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "build:cloudflare": "node scripts/cloudflare.mjs",
-    "deploy:cloudflare": "npm run build:cloudflare && cf deploy --prebuilt --mode cloudflare-staging"
+    "deploy:cloudflare": "cf deploy --prebuilt --mode production",
+    "domain:cloudflare": "node scripts/cloudflare.mjs --domain && cf workers triggers deploy --prebuilt --mode production"
   },
   "devDependencies": {
     "@cloudflare/build-output-utils": "0.8.0",

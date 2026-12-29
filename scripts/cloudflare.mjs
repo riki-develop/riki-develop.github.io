@@ -1,22 +1,34 @@
-import { cp, writeFile } from 'node:fs/promises';
+import { cp, readFile } from 'node:fs/promises';
 import { build } from 'vite';
 import { cleanBuildOutputDir, getWorkerAssetsDir, writeRootConfig, writeWorkerConfig } from '@cloudflare/build-output-utils';
 import config from '../cloudflare.config.ts';
+import { origin, pages, sitemap } from './site.mjs';
 
 const root = process.cwd();
-const mode = 'cloudflare-staging';
+const mode = 'production';
 const assets = getWorkerAssetsDir(root);
 const { worker } = config;
-if (worker.domains.length || worker.triggers?.length || worker.workersDev !== false || worker.previewUrls !== false) {
-  throw new Error('The staging Worker must have no public endpoints.');
-}
 
-// Keep GitHub Pages' dist/ untouched and exclude API snapshots from staging.
+// Keep API snapshots out of the public bundle. Vite renders them into the HTML.
 await cleanBuildOutputDir(root);
-await build({ mode, build: { outDir: assets } });
-await cp('public/images', assets + '/images', { recursive: true });
-await cp('public/favicon.svg', assets + '/favicon.svg');
-await writeFile(assets + '/robots.txt', 'User-agent: *\nDisallow: /\n');
-await writeFile(assets + '/_headers', '/*\n  X-Robots-Tag: noindex\n');
+await build({ mode, build: { outDir: assets, copyPublicDir: false } });
+for (const path of ['images', 'favicon.svg', 'robots.txt']) {
+  await cp('public/' + path, assets + '/' + path, { recursive: true });
+}
+const read = path => readFile(assets + path, 'utf8');
+if ((await read('/sitemap.xml')) !== sitemap() || !(await read('/robots.txt')).includes('Sitemap: ' + origin + '/sitemap.xml')) {
+  throw new Error('Invalid sitemap or robots.txt');
+}
+for (const { path } of pages) {
+  const html = await read(path + 'index.html');
+  if (!html.includes('rel="canonical" href="' + origin + path + '"') || /noindex|riki-develop\.github\.io/.test(html)) {
+    throw new Error('Invalid metadata: ' + path);
+  }
+  if (process.env.GITHUB_ACTIONS && !html.includes('googletagmanager.com/gtm.js')) {
+    throw new Error('Missing GTM tag: ' + path);
+  }
+}
 await writeRootConfig(root, config.settings, { isPreview: false, mode });
-await writeWorkerConfig({ root, config: worker });
+// Only the explicit domain setup command needs zone access.
+const domains = process.argv.includes('--domain') ? [new URL(origin).hostname] : undefined;
+await writeWorkerConfig({ root, config: { ...worker, domains } });
