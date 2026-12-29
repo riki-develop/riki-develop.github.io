@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "build:cloudflare": "node scripts/cloudflare.mjs",
     "deploy:cloudflare": "cf deploy --prebuilt --mode production",
-    "domain:cloudflare": "node scripts/cloudflare.mjs --domain && cf workers triggers deploy --prebuilt --mode production"
+    "domain:cloudflare": "node scripts/cloudflare.mjs --domain && cf workers triggers deploy --prebuilt --mode production",
+    "deploy:scheduler": "cd scheduler && node build.mjs && cf deploy --prebuilt --mode production"
   },
   "devDependencies": {
     "@cloudflare/build-output-utils": "0.8.0",

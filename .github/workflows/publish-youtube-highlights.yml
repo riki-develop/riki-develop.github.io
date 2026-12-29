@@ -1,4 +1,5 @@
 name: Publish UNITED FOOTBALL TIMES to Cloudflare
+run-name: ${{ github.event_name == 'schedule' && 'Scheduled backup check' || inputs.scheduled && 'Cloudflare Cron' || 'Publish site' }} · ${{ github.ref_name }}
 
 on:
   push:
@@ -8,9 +9,16 @@ on:
       - '.github/workflows/moved.yml'
       - 'README.md'
       - '.gitignore'
+      - 'scheduler/**'
   schedule:
-    - cron: '37 */3 * * *'
+    # Backup 30 minutes after the Cloudflare Cron Trigger, in UTC.
+    - cron: '7 1,4,7,10,13,16,19,22 * * *'
   workflow_dispatch:
+    inputs:
+      scheduled:
+        description: Skip if this three-hour slot has already been published
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,8 +28,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  check:
     if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      publish: ${{ steps.freshness.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the deployed build time
+        id: freshness
+        env:
+          AUTOMATIC: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
+        run: node scripts/check-publication.mjs
+
+  publish:
+    needs: check
+    if: needs.check.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

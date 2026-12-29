@@ -1,4 +1,4 @@
-import { cp, readFile } from 'node:fs/promises';
+import { cp, readFile, writeFile } from 'node:fs/promises';
 import { build } from 'vite';
 import { cleanBuildOutputDir, getWorkerAssetsDir, writeRootConfig, writeWorkerConfig } from '@cloudflare/build-output-utils';
 import config from '../cloudflare.config.ts';
@@ -12,6 +12,8 @@ const { worker } = config;
 // Keep API snapshots out of the public bundle. Vite renders them into the HTML.
 await cleanBuildOutputDir(root);
 await build({ mode, build: { outDir: assets, copyPublicDir: false } });
+// The timestamp becomes visible only after the complete bundle is deployed.
+await writeFile(assets + '/build.json', JSON.stringify({ builtAt: new Date().toISOString() }) + '\n');
 for (const path of ['images', 'favicon.svg', 'robots.txt']) {
   await cp('public/' + path, assets + '/' + path, { recursive: true });
 }
