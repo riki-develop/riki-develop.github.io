@@ -40,7 +40,7 @@ GitHub Actions が **3時間ごと（1日8回）** に試合・順位表・動�
 
 ## Cloudflare Workers への公開
 
-GitHub Actions は3時間ごと、master への push 時、手動実行時に、既存の Worker `united-football-times` を更新します。公開先は `https://unitedfootballtimes.com/` です。独自ドメインは初回のみ設定し、通常の更新時はDNSを変更しません。workers.dev とプレビューURLは無効です。
+GitHub Actions は3時間ごと、master へのサイト関連の push 時、手動実行時に、既存の Worker `united-football-times` を更新します。公開先は `https://unitedfootballtimes.com/` です。独自ドメインは初回のみ設定し、通常の更新時はDNSを変更しません。workers.dev とプレビューURLは無効です。
 
 | コマンド | 用途 |
 | --- | --- |
@@ -48,6 +48,8 @@ GitHub Actions は3時間ごと、master への push 時、手動実行時に、
 | `npm run deploy:cloudflare -- --dry-run` | 生成済みのファイルと設定を確認 |
 | `npm run deploy:cloudflare` | 直前に生成したファイルを本番へ公開。通常は最新のAPIデータとGTMを使えるActionsから実行 |
 | `npm run domain:cloudflare` | 初回の独自ドメイン設定専用。Workerの配信設定だけを反映 |
+
+旧 GitHub Pages は [移転案内](scripts/moved.mjs) を変更した場合だけ更新されます。各旧ページには対応する新ページへのリンクを掲載し、自動転送は行いません。別の実験サイトに使う際は [.github/workflows/moved.yml](.github/workflows/moved.yml) を外してください。
 
 ## 技術構成
 

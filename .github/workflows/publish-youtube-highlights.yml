@@ -3,6 +3,11 @@ name: Publish UNITED FOOTBALL TIMES to Cloudflare
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - 'scripts/moved.mjs'
+      - '.github/workflows/moved.yml'
+      - 'README.md'
+      - '.gitignore'
   schedule:
     - cron: '37 */3 * * *'
   workflow_dispatch:

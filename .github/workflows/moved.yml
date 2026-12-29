@@ -1,0 +1,26 @@
+name: Publish GitHub Pages move notices
+on:
+  push:
+    branches: [master]
+    paths: ['scripts/moved.mjs']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  notices:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/moved.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: moved
+          retention-days: 1
+      - uses: actions/deploy-pages@v4
