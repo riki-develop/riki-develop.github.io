@@ -32,13 +32,13 @@ export function renderEleven(rows, lineup, editable = false) {
   }
   const pitch = rows.map(row => `<div class="pitch-row">${row.map(role => {
     const p = lineup[index];
-    return slot(index++, role, shirt(p, role === 'GK') + `<span class="pitch-name">${esc(shortName(p))}</span>`);
+    return slot(index++, role, shirt(p, role === 'GK') + `<span class="pitch-name"><span>${esc(shortName(p))}</span></span>`);
   }).join('')}</div>`).join('');
   const list = rows.flat().map((role, i) => {
     const p = lineup[i];
     return `<li>${slot(i, role, `<span>${esc(role)}</span><b>${p.number}</b>${esc(p.name)}`)}</li>`;
   }).join('');
-  return `<div class="pitch" role="group" aria-label="ピッチ上の配置。上が攻撃方向">
+  return `<div class="pitch" data-rows="${rows.length}" role="group" aria-label="ピッチ上の配置。上が攻撃方向">
     <div class="pitch-lines" aria-hidden="true"><i></i><i></i></div>${pitch}
   </div><div class="lineup"><h3 class="eyebrow">STARTING XI</h3><ul>${list}</ul></div>`;
 }

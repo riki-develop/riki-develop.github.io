@@ -448,9 +448,18 @@ h1 em { color: #ff6a54; font-style: italic; }
 }
 .formation-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(24px,5vw,72px); align-items: start; }
 .pitch {
-  display: grid; position: relative; isolation: isolate; padding: 6% 0; gap: clamp(10px, 2vw, 24px);
+  // Keep the five lines of 4-2-3-1 as the sizing reference for every shape.
+  --pitch-gap: clamp(10px, 2vw, 24px);
+  display: grid; grid-template-rows: repeat(5, 1fr); gap: var(--pitch-gap);
+  position: relative; isolation: isolate; padding: 6% 0;
   background: repeating-linear-gradient(#ffffff09 0 10%, transparent 10% 20%), linear-gradient(135deg,#1f604b,#10352d);
   border: 4px solid #10352d;
+}
+// Spread four lines evenly between the same forward and goalkeeper positions.
+.pitch[data-rows="4"] {
+  .pitch-row:nth-last-child(3) { transform: translateY(calc((100% + var(--pitch-gap)) / 3)); }
+  .pitch-row:nth-last-child(2) { transform: translateY(calc((100% + var(--pitch-gap)) * 2 / 3)); }
+  .pitch-row:last-child { grid-row: 5; }
 }
 .pitch-lines {
   position: absolute; inset: 3%; border: 1px solid; color: #ffffff69; z-index: -1;
@@ -465,10 +474,16 @@ h1 em { color: #ff6a54; font-style: italic; }
   display: flex; justify-content: space-evenly;
   :is(a,button) { flex: 1; min-width: 0; max-width: 40%; display: grid; justify-items: center; align-content: start; gap: 4px; }
   :is(a,button):focus-visible { outline: 2px solid white; }
-  :is(a,button):is(:hover,:focus-visible) .pitch-name { color: $ink; background: white; }
+  :is(a,button):is(:hover,:focus-visible) .pitch-name span { color: $ink; background: white; }
   .kit { font-size: clamp(1.12rem, 2.25vw, 1.75rem); }
 }
-.pitch-name { background: #101917e6; color: white; font-size: clamp(.66rem,1.2vw,.86rem); font-weight: 700; padding: 3px 4px; text-align: center; }
+.pitch-name {
+  // A second line of text uses the gap below the player.
+  display: grid; grid-template-rows: calc(1lh + 6px); align-items: start;
+  max-width: 100%; overflow-wrap: anywhere; text-wrap: balance;
+  color: white; font-size: clamp(.66rem,1.2vw,.86rem); font-weight: 700; text-align: center;
+  span { background: #101917e6; padding: 3px 4px; }
+}
 .lineup {
   h3 { margin: 0 0 14px; }
   ul { border-top: 3px solid $ink; }
@@ -479,12 +494,12 @@ h1 em { color: #ff6a54; font-style: italic; }
 }
 @media (max-width: 760px) {
   .formation-layout { grid-template-columns: 1fr; }
-  .pitch { gap: 18px; }
+  .pitch { --pitch-gap: 18px; }
   .squad-grid li { gap: 12px; padding-inline: 12px; }
   .squad-grid .kit { font-size: 1.4rem; }
   .squad-grid h4 { font-size: clamp(.86rem, 4vw, .98rem); text-wrap: balance; }
   .pitch-row .kit { font-size: clamp(1.15rem,5vw,1.7rem); }
-  .pitch-name { font-size: clamp(.64rem,2.8vw,.86rem); padding-inline: 2px; }
+  .pitch-name { font-size: clamp(.64rem,2.8vw,.86rem); span { padding-inline: 2px; } }
 }
 
 #formation, #roster { scroll-margin-top: 18px; }
@@ -500,7 +515,6 @@ h1 em { color: #ff6a54; font-style: italic; }
 .lineup-help { font-size: .86rem; margin: 16px 0 22px; line-height: 1.7; }
 .squad button { cursor: pointer; }
 .formation-layout button { background: transparent; border: 0; padding-inline: 0; width: 100%; color: inherit; text-align: left; }
-.pitch-name { max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
 .pitch-row button { padding: 0; grid-template-columns: minmax(0,1fr); }
 .squad-grid li { position: relative; }
 .squad-grid [data-pick] {
