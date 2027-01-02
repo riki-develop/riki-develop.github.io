@@ -102,3 +102,5 @@ if (latest) enableNews(latest);
 enableFootball();
 loadVideos();
 if (document.querySelector('#x-timeline')) loadXTimeline();
+
+if (document.querySelector('#formation')) import('./formation.js').then(module => module.enableFormation());

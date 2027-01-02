@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { escapeHtml as esc } from '../../src/js/common.js';
+import { renderEleven, shirt } from '../../src/js/lineup.js';
 
 const positions = { GK: 'ゴールキーパー', DF: 'ディフェンダー', MF: 'ミッドフィルダー', FW: 'フォワード' };
 const read = file => JSON.parse(readFileSync(new URL('../../src/data/' + file + '.json', import.meta.url), 'utf8'));
@@ -14,57 +15,52 @@ if (ids.length !== 11 || new Set(ids).size !== 11 || ids.some(id => !byId.has(id
   || rows.at(-1).length !== 1 || rows.at(-1)[0][0] !== 'GK') throw new Error('Invalid formation');
 const shape = rows.slice(0, -1).reverse().map(row => row.length).join('-');
 
-function shirt(player) {
-  return `<span class="kit kit--${player.position}" aria-label="背番号${player.number}">${player.number}</span>`;
-}
-
 export function renderPlayers() {
   const groups = Object.entries(positions).map(([code, title]) => {
     const players = squad.players.filter(p => p.position === code).sort((a, b) => a.number - b.number);
     return `<section class="squad-group" id="${code}">
-      <h2><span lang="en">${code}</span> ${title} <small>${players.length}人</small></h2>
+      <h3><span lang="en">${code}</span> ${title}</h3>
       <ul class="squad-grid">${players.map(p => `<li id="player-${p.id}" tabindex="-1">
         ${shirt(p)}
-        <div><h3>${esc(p.name)}</h3><p lang="en">${esc(p.english)}</p><span>${esc(p.country)}</span></div>
+        <div><h4>${esc(p.name)}</h4><p lang="en">${esc(p.english)}</p><span>${esc(p.country)}</span></div>
+        <button hidden type="button" data-pick="${p.id}" aria-label="${esc(p.name)}を配置する">＋</button>
       </li>`).join('')}</ul>
     </section>`;
   });
+  const manager = squad.manager;
   return `<div class="section squad">
-    <div class="squad-bar">
-      <p class="eyebrow">SQUAD &nbsp; ${esc(squad.season)} &nbsp; / &nbsp; ${squad.players.length} PLAYERS</p>
-      <a class="more-link" href="/formation/">フォーメーションを見る →</a>
+    <section id="formation">
+      <div class="squad-bar">
+        <h2>予想フォーメーション</h2>
+        <a class="more-link" href="#roster">選手一覧へ ↓</a>
+      </div>
+      <div class="formation-tools" hidden>
+        <select aria-label="フォーメーション" id="shape"></select>
+        <button type="button" id="reset-lineup">初期配置に戻す</button>
+        <button type="button" id="save-lineup">画像を保存</button>
+      </div>
+      <p class="lineup-help" id="lineup-status" role="status">${shape} の配置例</p>
+      <div class="formation-layout">${renderEleven(rows.map(row => row.map(([role]) => role)), ids.map(id => byId.get(id)))}</div>
+      <dialog class="squad-dialog" aria-labelledby="picker-title">
+        <header><h3 id="picker-title"></h3><form method="dialog"><button aria-label="閉じる">×</button></form></header>
+        <div class="picker-body"></div>
+      </dialog>
+    </section>
+    <div class="squad-bar" id="roster">
+      <h2>選手一覧 <small>${esc(squad.season)}</small></h2>
+      <a class="more-link" href="#formation">フォーメーションへ ↑</a>
     </div>
     <nav class="jump-links" aria-label="ポジション別に移動">
       ${Object.keys(positions).map(code => `<a href="#${code}">${code}</a>`).join('')}
+      <a href="#manager">監督</a>
     </nav>
     ${groups.join('')}
+    <section class="squad-group" id="manager">
+      <h3><span lang="en">HEAD COACH</span> 監督</h3>
+      <ul class="squad-grid"><li><strong class="coach-mark">HC</strong>
+        <div><h4>${esc(manager.name)}</h4><p lang="en">${esc(manager.english)}</p><span>${esc(manager.country)}</span></div>
+      </li></ul>
+    </section>
     <p class="squad-source">名簿・背番号の出典　<a href="${esc(squad.source)}" target="_blank" rel="noopener noreferrer">プレミアリーグ公式 ↗</a></p>
   </div>`;
-}
-
-export function renderFormation() {
-  return `<section class="section formation">
-    <div class="squad-bar">
-      <h2>${shape} の配置例</h2>
-      <a class="more-link" href="/players/">選手一覧へ →</a>
-    </div>
-    <div class="formation-layout">
-      <div class="pitch" role="group" aria-label="ピッチ上の配置。上が攻撃方向">
-        <div class="pitch-lines" aria-hidden="true"><i></i><i></i></div>
-        ${rows.map(row => `<div class="pitch-row">${row.map(([role, id]) => {
-          const p = byId.get(id);
-          return `<a href="/players/#player-${id}" aria-label="${esc(role)} 背番号${p.number} ${esc(p.name)}">
-            ${shirt(p)}<span class="pitch-name">${esc(p.shortName || p.name.split('・').at(-1))}</span>
-          </a>`;
-        }).join('')}</div>`).join('')}
-      </div>
-      <div class="lineup">
-        <h3 class="eyebrow">LINEUP &nbsp; / &nbsp; ${esc(squad.season)}</h3>
-        <ul>${rows.flat().map(([role, id]) => {
-          const p = byId.get(id);
-          return `<li><a href="/players/#player-${id}"><span>${esc(role)}</span><b>${p.number}</b>${esc(p.name)}</a></li>`;
-        }).join('')}</ul>
-      </div>
-    </div>
-  </section>`;
 }

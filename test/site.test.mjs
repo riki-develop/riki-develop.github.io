@@ -1,3 +1,4 @@
+import { changeShape, placePlayer } from '../src/js/lineup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -29,13 +30,15 @@ const data = {
   } },
 };
 
-test('Vite emits seven linked documents, canonical metadata and sitemap from a single route list', async () => {
+test('Vite emits six linked documents, canonical metadata and sitemap from a single route list', async () => {
   const built = await build({ logLevel: 'silent', build: { write: false } });
   const outputs = new Map(built.output.map(file => [file.fileName, file.source]));
   const titles = new Set();
   const descriptions = new Set();
-  assert.deepEqual(pages.map(p => p.path), ['/', '/matches/', '/standings/', '/players/', '/formation/', '/videos/', '/news/']);
+  assert.deepEqual(pages.map(p => p.path), ['/', '/matches/', '/standings/', '/players/', '/videos/', '/news/']);
   assert.equal(outputs.get('sitemap.xml'), sitemap());
+  assert.doesNotMatch(sitemap(), /\/formation\//);
+  assert.match(outputs.get('formation/index.html'), /url=\/players\/#formation/);
   assert.match(readFileSync('public/robots.txt', 'utf8'), /Sitemap: https:\/\/unitedfootballtimes\.com\/sitemap\.xml/);
   for (const page of pages) {
     const html = outputs.get(page.path.slice(1) + 'index.html');
@@ -108,16 +111,31 @@ test('missing and expired feeds leave manual picks and official links in static 
   }
 });
 
-test('formation is a sample with eleven distinct links into the squad list', () => {
-  const squad = render('/players/', data);
-  const formation = render('/formation/', data);
-  const { players } = JSON.parse(readFileSync('src/data/players.json', 'utf8'));
+test('squad, manager and eleven distinct starters share one page', () => {
+  const html = render('/players/', data);
+  const { players, manager } = JSON.parse(readFileSync('src/data/players.json', 'utf8'));
   for (const player of players) {
-    assert.ok(squad.includes('id="player-' + player.id + '"'));
-    assert.ok(squad.includes(player.name));
+    assert.ok(html.includes('data-pick="' + player.id + '"'));
+    assert.ok(html.includes(player.name));
   }
-  assert.match(formation, /配置例/);
-  const links = [...formation.matchAll(/href="\/players\/#player-([\w-]+)"/g)].map(match => match[1]);
+  assert.ok(html.indexOf(manager.name) > html.lastIndexOf('data-pick='));
+  assert.doesNotMatch(html, /[0-9]+人|[0-9]+ PLAYERS|href="\/formation\//);
+  const links = [...html.matchAll(/href="#player-([\w-]+)"/g)].map(match => match[1]);
   assert.equal(new Set(links).size, 11);
-  for (const id of links) assert.ok(squad.includes('id="player-' + id + '"'));
+  for (const id of links) assert.ok(html.includes('id="player-' + id + '"'));
+});
+
+test('selecting a starter swaps positions and a substitute replaces just one player', () => {
+  const starters = Array.from({ length: 11 }, (_, i) => i);
+  const swapped = placePlayer(starters, 1, 4);
+  assert.deepEqual(swapped, [0,4,2,3,1,5,6,7,8,9,10]);
+  assert.deepEqual(placePlayer(swapped, 10, 18), [0,4,2,3,1,5,6,7,8,9,18]);
+  assert.deepEqual(placePlayer(swapped, 1, 1), starters);
+});
+
+test('changing shape keeps common roles and assigns each remaining starter once', () => {
+  const from = [['CF'], ['LW','AM','RW'], ['CM','DM'], ['LB','LCB','RCB','RB'], ['GK']];
+  const to = [['LW','CF','RW'], ['LCM','DM','RCM'], ['LB','LCB','RCB','RB'], ['GK']];
+  const next = changeShape(from.flat(), from, to);
+  assert.deepEqual(next, ['LW','CF','RW','AM','DM','CM','LB','LCB','RCB','RB','GK']);
 });

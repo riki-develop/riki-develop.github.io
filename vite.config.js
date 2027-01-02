@@ -11,6 +11,10 @@ function staticPages(listUrl) {
           res.setHeader('Content-Type', 'application/xml')
           return res.end(sitemap())
         }
+        if (path === '/formation/') {
+          res.writeHead(302, { Location: '/players/#formation' })
+          return res.end()
+        }
         if (pages.some(page => page.path === path || page.path + 'index.html' === path)) {
           req.url = '/index.html'
         }
@@ -38,6 +42,10 @@ function staticPages(listUrl) {
           if (page.path === '/') bundle['index.html'].source = source
           else this.emitFile({ type: 'asset', fileName: page.path.slice(1) + 'index.html', source })
         }
+        this.emitFile({
+          type: 'asset', fileName: 'formation/index.html',
+          source: '<!doctype html><html lang="ja"><meta charset="utf-8"><title>選手一覧へ移動</title><meta http-equiv="refresh" content="0;url=/players/#formation"><link rel="canonical" href="/players/"><a href="/players/#formation">フォーメーションへ</a></html>',
+        })
         this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap() })
       },
     },

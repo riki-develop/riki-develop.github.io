@@ -1,6 +1,11 @@
 {
   "season": "2026/27",
   "source": "https://www.premierleague.com/en/clubs/1/man-utd/squad",
+  "manager": {
+    "name": "マウリシオ・ポチェッティーノ",
+    "english": "Mauricio Pochettino",
+    "country": "アルゼンチン"
+  },
   "players": [
     {
       "id": "lammens",
