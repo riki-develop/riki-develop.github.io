@@ -2,7 +2,7 @@
 
 [本番サイト](https://unitedfootballtimes.com/) · [本番の更新履歴](https://github.com/riki-develop/riki-develop.github.io/actions/workflows/publish-youtube-highlights.yml) · [Cloudflare](https://dash.cloudflare.com/) · [Search Console](https://search.google.com/search-console?resource_id=sc-domain%3Aunitedfootballtimes.com) · [GA4](https://analytics.google.com/analytics/web/#/a215767954p569640401/reports/intelligenthome)
 
-マンチェスター・ユナイテッドの試合日程・結果、プレミアリーグ順位表、動画、国内外のニュースを掲載する非公式ファンサイトです。**Cloudflare が3時間ごとに GitHub Actions を起動し、生成した5ページのHTMLを別の Worker が独自ドメインで配信します。** 本番のデータ取得時刻は[順位表](https://unitedfootballtimes.com/standings/)と[試合日程](https://unitedfootballtimes.com/matches/)で確認できます。
+マンチェスター・ユナイテッドの試合日程・結果、プレミアリーグ順位表、動画、国内外のニュースを掲載する非公式ファンサイトです。**Cloudflare が3時間ごとに GitHub Actions を起動し、生成した7ページのHTMLを別の Worker が独自ドメインで配信します。** 本番のデータ取得時刻は[順位表](https://unitedfootballtimes.com/standings/)と[試合日程](https://unitedfootballtimes.com/matches/)で確認できます。
 
 ## 保守の入口
 
@@ -24,7 +24,7 @@ flowchart TD
     Fallback["GitHub schedule"] -->|30分後に再確認| Check
     Check -->|未更新または確認不能| CI
     Feeds["football-data.org・YouTube・Guardian・RSS"] --> CI
-    CI --> Build["Vite で5ページを静的生成"]
+    CI --> Build["Vite で7ページを静的生成"]
     Build -->|cf deploy| Worker["Cloudflare Workers Static Assets<br/>united-football-times"]
     Reg["XServer ドメイン<br/>登録・更新・ネームサーバー指定"] -->|DNS を委任| DNS["Cloudflare DNS"]
     DNS -->|独自ドメイン| Worker
@@ -51,7 +51,7 @@ flowchart TD
 
 ### 本番の更新
 
-[Publish UNITED FOOTBALL TIMES to Cloudflare](.github/workflows/publish-youtube-highlights.yml) の `publish` ジョブが担当します。ファイル名は旧名称のままですが、5ページすべてを更新します。
+[Publish UNITED FOOTBALL TIMES to Cloudflare](.github/workflows/publish-youtube-highlights.yml) の `publish` ジョブが担当します。ファイル名は旧名称のままですが、7ページすべてを更新します。
 
 | 起動条件 | 動作 |
 | --- | --- |
@@ -188,6 +188,11 @@ npx cf workers secrets list --worker united-football-times-scheduler
 | 4. 最新ニュース | 海外・国内メディア別に新着記事を表示。媒体での絞り込みと公開日順の並べ替えに対応 | [`/news/`](https://unitedfootballtimes.com/news/) 海外・国内の各欄に直接移動でき、過去のピックアップも展開して表示 |
 | 5. Xピックアップ | 6アカウントへのリンク、次の対戦相手に関する投稿の検索リンク、ユナイテッド公式タイムライン | [トップページ内のX欄](https://unitedfootballtimes.com/#social) のみ |
 
+### 選手とフォーメーション
+
+- [選手一覧](https://unitedfootballtimes.com/players/) は [players.json](src/data/players.json) をポジション別に表示します。名簿は手動更新です。移籍や背番号の変更時はプレミアリーグ公式と照合し、同じ選手の `id` は維持します。
+- [予想フォーメーション](https://unitedfootballtimes.com/formation/) は現在、試合に紐づかない配置例です。[formation.json](src/data/formation.json) に攻撃側からゴールキーパーまで、各列を左から順にポジションと選手IDの組で指定します。ピッチの名前と背番号は名簿から取得します。
+
 ### 変更するファイルの選び方
 
 | 変更内容 | 実装・注意点 |
@@ -227,11 +232,11 @@ npm run deploy:cloudflare -- --dry-run
 
 1. Actions の最新実行で対象コミット・起動理由・終了状態を確認します。取得ログの `football-data.org matches`、`football-data.org standings`、`Guardian articles`、`YouTube highlights available` を確認します。テスト内の模擬エラーと実際の取得ステップを区別してください。
 2. 最後のデプロイステップでバージョンIDを確認します。通常の公開ではドメインを設定し直さないため、`No targets deployed` と表示される場合があります。Workerの履歴と実際のURLで結果を判定します。
-3. 次のコマンドで5ページと検索用ファイルがすべてHTTP 200、存在しないページとデータファイルが404、HTTPからHTTPSが301になることを確認します。
+3. 次のコマンドで7ページと検索用ファイルがすべてHTTP 200、存在しないページとデータファイルが404、HTTPからHTTPSが301になることを確認します。
 4. ブラウザで試合・順位表の取得時刻、全20クラブの展開、動画タブと再生、記事の絞り込みを確認します。変更したページの正規URL、画像、CSS・JavaScriptが正しく読み込まれることも確認します。
 
 ```sh
-for url_path in / /matches/ /standings/ /videos/ /news/ /robots.txt /sitemap.xml /missing-page/ /data/football.json
+for url_path in / /matches/ /standings/ /players/ /formation/ /videos/ /news/ /robots.txt /sitemap.xml /missing-page/ /data/football.json
 do
   curl -sS -o /dev/null -w '%{http_code} %{url_effective}\n' "https://unitedfootballtimes.com${url_path}"
 done
@@ -282,7 +287,7 @@ curl -sSI --resolve "unitedfootballtimes.com:443:${ip}" https://unitedfootballti
 
 ## 検索とアクセス計測
 
-- **Google Search Console** — [ドメインプロパティ](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Aunitedfootballtimes.com) で [sitemap.xml](https://unitedfootballtimes.com/sitemap.xml) の取得結果と検出数を確認します。5ページの検出とインデックス登録は別の状態です。登録状況は「URL 検査」、検索流入は「検索パフォーマンス」で確認します。
+- **Google Search Console** — [ドメインプロパティ](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Aunitedfootballtimes.com) で [sitemap.xml](https://unitedfootballtimes.com/sitemap.xml) の取得結果と検出数を確認します。7ページの検出とインデックス登録は別の状態です。登録状況は「URL 検査」、検索流入は「検索パフォーマンス」で確認します。
 - **正規URL** — [site.mjs](scripts/site.mjs) の `origin` と `pages` から canonical、OGP、構造化データ、サイトマップを生成します。ドメイン変更時は [robots.txt](public/robots.txt)、WorkerのCustom Domain、旧サイト案内、Search Console、GA4のストリームURLも更新します。
 - **GTM・GA4** — [Google タグ マネージャー](https://tagmanager.google.com/) の `GTM-5K2LXNB4` をビルド時に埋め込み、[GA4](https://analytics.google.com/analytics/web/#/a215767954p569640401/reports/intelligenthome) の既存ストリーム **UNITED FOOTBALL TIMES**（測定ID `G-NJPVPZ5JC1`）へ送ります。トップと順位表を開き、リアルタイムページで `/` と `/standings/` を確認します。
 

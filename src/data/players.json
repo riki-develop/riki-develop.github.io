@@ -1,0 +1,295 @@
+{
+  "season": "2026/27",
+  "source": "https://www.premierleague.com/en/clubs/1/man-utd/squad",
+  "players": [
+    {
+      "id": "lammens",
+      "number": 1,
+      "position": "GK",
+      "name": "セネ・ラメンス",
+      "english": "Senne Lammens",
+      "country": "ベルギー"
+    },
+    {
+      "id": "darlow",
+      "number": 12,
+      "position": "GK",
+      "name": "カール・ダーロウ",
+      "english": "Karl Darlow",
+      "country": "ウェールズ"
+    },
+    {
+      "id": "heaton",
+      "number": 22,
+      "position": "GK",
+      "name": "トム・ヒートン",
+      "english": "Tom Heaton",
+      "country": "イングランド"
+    },
+    {
+      "id": "mee",
+      "number": 45,
+      "position": "GK",
+      "name": "ダーモット・ミー",
+      "english": "Dermot Mee",
+      "country": "北アイルランド"
+    },
+    {
+      "id": "dalot",
+      "number": 2,
+      "position": "DF",
+      "name": "ディオゴ・ダロト",
+      "english": "Diogo Dalot",
+      "country": "ポルトガル"
+    },
+    {
+      "id": "mazraoui",
+      "number": 3,
+      "position": "DF",
+      "name": "ヌサイル・マズラウィ",
+      "english": "Noussair Mazraoui",
+      "country": "モロッコ"
+    },
+    {
+      "id": "de-ligt",
+      "number": 4,
+      "position": "DF",
+      "name": "マタイス・デ・リフト",
+      "shortName": "デ・リフト",
+      "english": "Matthijs de Ligt",
+      "country": "オランダ"
+    },
+    {
+      "id": "maguire",
+      "number": 5,
+      "position": "DF",
+      "name": "ハリー・マグワイア",
+      "english": "Harry Maguire",
+      "country": "イングランド"
+    },
+    {
+      "id": "martinez",
+      "number": 6,
+      "position": "DF",
+      "name": "リサンドロ・マルティネス",
+      "english": "Lisandro Martínez",
+      "country": "アルゼンチン"
+    },
+    {
+      "id": "dorgu",
+      "number": 13,
+      "position": "DF",
+      "name": "パトリック・ドルグ",
+      "english": "Patrick Dorgu",
+      "country": "デンマーク"
+    },
+    {
+      "id": "yoro",
+      "number": 15,
+      "position": "DF",
+      "name": "レニー・ヨロ",
+      "english": "Leny Yoro",
+      "country": "フランス"
+    },
+    {
+      "id": "shaw",
+      "number": 23,
+      "position": "DF",
+      "name": "ルーク・ショー",
+      "english": "Luke Shaw",
+      "country": "イングランド"
+    },
+    {
+      "id": "heaven",
+      "number": 26,
+      "position": "DF",
+      "name": "エイデン・ヘブン",
+      "english": "Ayden Heaven",
+      "country": "イングランド"
+    },
+    {
+      "id": "amass",
+      "number": 41,
+      "position": "DF",
+      "name": "ハリー・アマス",
+      "english": "Harry Amass",
+      "country": "イングランド"
+    },
+    {
+      "id": "kamason",
+      "number": 56,
+      "position": "DF",
+      "name": "ジェイダン・カマソン",
+      "english": "Jaydan Kamason",
+      "country": "イングランド"
+    },
+    {
+      "id": "armer",
+      "number": 57,
+      "position": "DF",
+      "name": "ダニエル・アーマー",
+      "english": "Daniel Armer",
+      "country": "スコットランド"
+    },
+    {
+      "id": "munro",
+      "number": 65,
+      "position": "DF",
+      "name": "リース・マンロー",
+      "english": "Reece Munro",
+      "country": "ウェールズ"
+    },
+    {
+      "id": "mount",
+      "number": 7,
+      "position": "MF",
+      "name": "メイソン・マウント",
+      "english": "Mason Mount",
+      "country": "イングランド"
+    },
+    {
+      "id": "fernandes",
+      "number": 8,
+      "position": "MF",
+      "name": "ブルーノ・フェルナンデス",
+      "english": "Bruno Fernandes",
+      "country": "ポルトガル"
+    },
+    {
+      "id": "santos",
+      "number": 17,
+      "position": "MF",
+      "name": "アンドレイ・サントス",
+      "english": "Andrey Santos",
+      "country": "ブラジル"
+    },
+    {
+      "id": "tielemans",
+      "number": 18,
+      "position": "MF",
+      "name": "ユーリ・ティーレマンス",
+      "english": "Youri Tielemans",
+      "country": "ベルギー"
+    },
+    {
+      "id": "baleba",
+      "number": 20,
+      "position": "MF",
+      "name": "カルロス・バレバ",
+      "english": "Carlos Baleba",
+      "country": "カメルーン"
+    },
+    {
+      "id": "ugarte",
+      "number": 25,
+      "position": "MF",
+      "name": "マヌエル・ウガルテ",
+      "english": "Manuel Ugarte",
+      "country": "ウルグアイ"
+    },
+    {
+      "id": "mainoo",
+      "number": 37,
+      "position": "MF",
+      "name": "コビー・メイヌー",
+      "english": "Kobbie Mainoo",
+      "country": "イングランド"
+    },
+    {
+      "id": "jack-fletcher",
+      "number": 38,
+      "position": "MF",
+      "name": "ジャック・フレッチャー",
+      "english": "Jack Fletcher",
+      "country": "イングランド"
+    },
+    {
+      "id": "tyler-fletcher",
+      "number": 39,
+      "position": "MF",
+      "name": "タイラー・フレッチャー",
+      "english": "Tyler Fletcher",
+      "country": "スコットランド"
+    },
+    {
+      "id": "thwaites",
+      "number": 51,
+      "position": "MF",
+      "name": "ジム・スウェイツ",
+      "english": "Jim Thwaites",
+      "country": "イングランド"
+    },
+    {
+      "id": "rashford",
+      "number": 9,
+      "position": "FW",
+      "name": "マーカス・ラッシュフォード",
+      "english": "Marcus Rashford",
+      "country": "イングランド"
+    },
+    {
+      "id": "cunha",
+      "number": 10,
+      "position": "FW",
+      "name": "マテウス・クーニャ",
+      "english": "Matheus Cunha",
+      "country": "ブラジル"
+    },
+    {
+      "id": "zirkzee",
+      "number": 11,
+      "position": "FW",
+      "name": "ジョシュア・ザークツィー",
+      "english": "Joshua Zirkzee",
+      "country": "オランダ"
+    },
+    {
+      "id": "amad",
+      "number": 16,
+      "position": "FW",
+      "name": "アマド・ディアロ",
+      "english": "Amad Diallo",
+      "country": "コートジボワール"
+    },
+    {
+      "id": "mbeumo",
+      "number": 19,
+      "position": "FW",
+      "name": "ブライアン・ムベウモ",
+      "english": "Bryan Mbeumo",
+      "country": "カメルーン"
+    },
+    {
+      "id": "thompson",
+      "number": 27,
+      "position": "FW",
+      "name": "タイナン・トンプソン",
+      "english": "Tynan Thompson",
+      "country": "イングランド"
+    },
+    {
+      "id": "sesko",
+      "number": 30,
+      "position": "FW",
+      "name": "ベンヤミン・シェシュコ",
+      "english": "Benjamin Šeško",
+      "country": "スロベニア"
+    },
+    {
+      "id": "lacey",
+      "number": 31,
+      "position": "FW",
+      "name": "シェイ・レイシー",
+      "english": "Shea Lacey",
+      "country": "イングランド"
+    },
+    {
+      "id": "musa",
+      "number": 53,
+      "position": "FW",
+      "name": "ビクター・ムサ",
+      "english": "Victor Musa",
+      "country": "イングランド"
+    }
+  ]
+}

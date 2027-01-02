@@ -29,12 +29,12 @@ const data = {
   } },
 };
 
-test('Vite emits five linked documents, canonical metadata and sitemap from a single route list', async () => {
+test('Vite emits seven linked documents, canonical metadata and sitemap from a single route list', async () => {
   const built = await build({ logLevel: 'silent', build: { write: false } });
   const outputs = new Map(built.output.map(file => [file.fileName, file.source]));
   const titles = new Set();
   const descriptions = new Set();
-  assert.deepEqual(pages.map(p => p.path), ['/', '/matches/', '/standings/', '/videos/', '/news/']);
+  assert.deepEqual(pages.map(p => p.path), ['/', '/matches/', '/standings/', '/players/', '/formation/', '/videos/', '/news/']);
   assert.equal(outputs.get('sitemap.xml'), sitemap());
   assert.match(readFileSync('public/robots.txt', 'utf8'), /Sitemap: https:\/\/unitedfootballtimes\.com\/sitemap\.xml/);
   for (const page of pages) {
@@ -106,4 +106,18 @@ test('missing and expired feeds leave manual picks and official links in static 
     assert.match(result, /data-article-source="サッカーキング"/);
     assert.match(result, /https:\/\/x.com\/ManUtd/);
   }
+});
+
+test('formation is a sample with eleven distinct links into the squad list', () => {
+  const squad = render('/players/', data);
+  const formation = render('/formation/', data);
+  const { players } = JSON.parse(readFileSync('src/data/players.json', 'utf8'));
+  for (const player of players) {
+    assert.ok(squad.includes('id="player-' + player.id + '"'));
+    assert.ok(squad.includes(player.name));
+  }
+  assert.match(formation, /配置例/);
+  const links = [...formation.matchAll(/href="\/players\/#player-([\w-]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(links).size, 11);
+  for (const id of links) assert.ok(squad.includes('id="player-' + id + '"'));
 });

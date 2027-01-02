@@ -3,6 +3,7 @@ import { escapeHtml } from '../src/js/common.js';
 import { credit, renderMatches, renderStandings } from '../src/js/matchCentre.js';
 import { renderNews } from './render/news.mjs';
 import { renderSocial } from './render/social.mjs';
+import { renderPlayers, renderFormation } from './render/squad.mjs';
 import { renderVideos } from './render/videos.mjs';
 
 export const origin = 'https://unitedfootballtimes.com';
@@ -19,6 +20,14 @@ export const pages = [
   {
     path: '/standings/', label: '順位表', title: 'プレミアリーグ順位表',
     description: 'プレミアリーグ各クラブの試合数、得失点差、勝点を一覧で比較。マンチェスター・ユナイテッドの順位と今季の成績も確認できます。',
+  },
+  {
+    path: '/players/', label: '選手一覧', title: 'ユナイテッドの選手一覧',
+    description: 'マンチェスター・ユナイテッドの選手をポジション別に紹介。背番号、日本語・英語の選手名、国籍を確認できます。',
+  },
+  {
+    path: '/formation/', label: 'フォーメーション', title: 'ユナイテッドの予想フォーメーション',
+    description: '現在はサンプルの配置を掲載しています。次戦の予想や公式の先発発表とは異なります。選手を選ぶと名簿の該当箇所へ移動します。',
   },
   {
     path: '/videos/', label: '動画', title: 'ユナイテッドの動画と試合ハイライト',
@@ -91,6 +100,8 @@ function content(path, { football, videos, feeds }, now, listUrl) {
   switch (path) {
     case '/matches/': return renderMatches(football.matches, now, true) + credit;
     case '/standings/': return renderStandings(football.standings, now, true) + credit;
+    case '/players/': return renderPlayers();
+    case '/formation/': return renderFormation();
     case '/videos/': return renderVideos(videos, now, true);
     case '/news/': return renderNews(feeds, now, true);
     case '/': return [
